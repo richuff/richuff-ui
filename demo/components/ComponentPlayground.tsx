@@ -1,19 +1,56 @@
 import React, { useMemo, useState } from 'react';
 import {
+  RuiAlert,
+  RuiAvatar,
   RuiBadge,
+  RuiBreadcrumb,
   RuiButton,
   RuiCard,
+  RuiCheckbox,
+  RuiCollapse,
+  RuiDatePicker,
+  RuiDescriptions,
+  RuiDivider,
+  RuiDrawer,
+  RuiDropdown,
+  RuiEmpty,
   RuiIcon,
   RuiInput,
+  RuiInputNumber,
+  RuiLink,
   RuiModal,
+  RuiPagination,
+  RuiPopconfirm,
+  RuiProgress,
+  RuiRadioGroup,
+  RuiRate,
+  RuiResult,
   RuiSelect,
   RuiSkeleton,
+  RuiSlider,
+  RuiSpace,
+  RuiStatistic,
   RuiStatusDot,
+  RuiSteps,
   RuiSwitch,
+  RuiTable,
   RuiTabs,
+  RuiTag,
+  RuiTimeline,
+  RuiUpload,
   useToast,
+  type BreadcrumbItemData,
+  type CollapseItemData,
+  type DescriptionItemData,
+  type DropdownItemData,
+  type RadioOptionItem,
   type SelectOptionItem,
+  type StepItemData,
   type TabItem,
+  type TableColumnItem,
+  type TableRowData,
+  type TimelineItemData,
+  type UploadFileItem,
 } from '../../src/react/index.js';
 import { LUCIDE_ICONS } from '../../src/icons/lucideRegistry.js';
 import type { ComponentDocItem, FrameworkTabKey } from '../data/catalog.js';
@@ -43,6 +80,62 @@ const MODEL_OPTIONS: readonly SelectOptionItem[] = [
   { group: 'Legacy', value: 'legacy-v1', label: 'legacy-v1 (已下线)', disabled: true },
 ];
 
+const RADIO_OPTIONS: readonly RadioOptionItem[] = [
+  { value: 'auto', label: '自适应熔断' },
+  { value: 'healthy', label: '强制健康' },
+  { value: 'degraded', label: '手动熔断' },
+];
+
+const TABLE_COLS: readonly TableColumnItem[] = [
+  { key: 'model', title: '模型名称' },
+  { key: 'provider', title: '供应商' },
+  { key: 'latency', title: '延迟', align: 'right' },
+  { key: 'status', title: '状态', align: 'center' },
+];
+
+const TABLE_ROWS: readonly TableRowData[] = [
+  { model: 'gemini-3.5-flash', provider: 'Google Gemini', latency: '142 ms', status: '健康' },
+  { model: 'deepseek-v4.1-flash', provider: 'DeepSeek', latency: '286 ms', status: '健康' },
+  { model: 'Qwen/Qwen2.5-72B', provider: 'SiliconFlow', latency: '920 ms', status: '告警' },
+];
+
+const COLLAPSE_ITEMS: readonly CollapseItemData[] = [
+  { key: 'kv', title: 'KV-Cache 前缀命中原理', content: '固定静态人设与规范置于 System Prompt 前半段，仅把时间戳和动态树放在末尾。' },
+  { key: 'cb', title: '按供应商隔离熔断策略', content: '每个供应商独立维护熔断键 provider_id::model，切换供应商不再互相污染。' },
+  { key: 'mcp', title: '按需工具加载机制', content: '桌面类工具仅在命中屏幕或窗口关键词时注入，避免闲聊轮次浪费 Token。' },
+];
+
+const TIMELINE_ITEMS: readonly TimelineItemData[] = [
+  { title: '主模型响应正常', description: 'gemini-3.5-flash 返回耗时 148ms', timestamp: '14:22:08', status: 'live' },
+  { title: '触发超时自动切换', description: '切换备选模型 deepseek-v4.1-flash', timestamp: '14:18:41', status: 'warn' },
+  { title: '热重载供应商配置', description: '同步至 config.json 并刷新熔断状态', timestamp: '14:05:12', status: 'muted' },
+];
+
+const DESC_ITEMS: readonly DescriptionItemData[] = [
+  { label: '当前供应商', value: 'Google Gemini' },
+  { label: '主模型', value: 'gemini-3.5-flash' },
+  { label: '超时阈值', value: '15s / 连续 3 次熔断' },
+  { label: '冷却周期', value: '180 秒' },
+];
+
+const BREADCRUMB_ITEMS: readonly BreadcrumbItemData[] = [
+  { label: '控制台', icon: 'layout-dashboard' },
+  { label: '模型路由' },
+  { label: '熔断管理' },
+];
+
+const STEP_ITEMS: readonly StepItemData[] = [
+  { title: '填写凭证', description: '配置 Base URL 与 API Key' },
+  { title: '探测连通性', description: '测试首包响应延迟' },
+  { title: '上线生效', description: '热重载至生产服务' },
+];
+
+const DROPDOWN_ITEMS: readonly DropdownItemData[] = [
+  { key: 'ping', label: '立即测速探测', icon: 'zap' },
+  { key: 'reset', label: '恢复健康状态', icon: 'refresh-cw' },
+  { key: 'trip', label: '手动强制熔断', icon: 'ban', danger: true, divided: true },
+];
+
 const DEMO_TABS: readonly TabItem[] = [
   { value: 'all', label: '全部状态', icon: 'layout-grid' },
   { value: 'healthy', label: '仅健康', icon: 'shield-check' },
@@ -62,10 +155,26 @@ export function ComponentPlayground({
   const [iconQuery, setIconQuery] = useState('');
   const [inputText, setInputText] = useState('https://generativelanguage.googleapis.com/v1beta/openai');
   const [textareaText, setTextareaText] = useState('支持自动熔断降级与多供应商隔离配置。');
+  const [numVal, setNumVal] = useState(15);
+  const [checkA, setCheckA] = useState(true);
+  const [checkB, setCheckB] = useState(false);
+  const [radioVal, setRadioVal] = useState('auto');
   const [switchA, setSwitchA] = useState(true);
   const [switchB, setSwitchB] = useState(false);
   const [selectedModel, setSelectedModel] = useState('gemini-3.5-flash');
+  const [sliderVal, setSliderVal] = useState(68);
+  const [rateVal, setRateVal] = useState(4);
+  const [dateVal, setDateVal] = useState('2026-12-08');
+  const [uploadFiles, setUploadFiles] = useState<UploadFileItem[]>([
+    { id: 'demo_1', name: 'agent.config.json', size: 12480, type: 'application/json' },
+  ]);
+  const [tags, setTags] = useState<string[]>(['Vision', 'ToolCall', 'KV-Cache', 'Fast']);
+  const [progressVal, setProgressVal] = useState(72);
+  const [page, setPage] = useState(1);
+  const [stepIdx, setStepIdx] = useState(1);
   const [activeTab, setActiveTab] = useState('all');
+  const [showAlert, setShowAlert] = useState(true);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
 
   const allIcons = useMemo(() => Object.keys(LUCIDE_ICONS).sort(), []);
@@ -78,7 +187,7 @@ export function ComponentPlayground({
     try {
       await navigator.clipboard.writeText(text);
     } catch {
-      // Clipboard API may be unavailable on non-HTTPS origins
+      // Clipboard may be unavailable
     }
     toast.success(`已复制${label}`);
   };
@@ -88,46 +197,32 @@ export function ComponentPlayground({
       case 'button':
         return (
           <div className="play-stack">
-            <div>
-              <span className="play-label">语义变体与加载态</span>
-              <div className="play-row">
-                <RuiButton variant="primary" icon="check" onClick={() => toast.success('触发 Primary 按钮')}>
-                  Primary
-                </RuiButton>
-                <RuiButton variant="secondary" icon="settings">
-                  Secondary
-                </RuiButton>
-                <RuiButton
-                  variant="soft"
-                  icon="zap"
-                  loading={probing}
-                  tooltip="点击模拟 1.1s 异步探测"
-                  onClick={() => {
-                    setProbing(true);
-                    setTimeout(() => {
-                      setProbing(false);
-                      toast.success('探测完成：延迟 116ms');
-                    }, 1100);
-                  }}
-                >
-                  {probing ? '探测中...' : '测速探测'}
-                </RuiButton>
-                <RuiButton variant="danger" icon="trash-2">
-                  Danger
-                </RuiButton>
-                <RuiButton variant="ghost" icon="refresh-cw">
-                  Ghost
-                </RuiButton>
-              </div>
+            <div className="play-row">
+              <RuiButton variant="primary" icon="check" onClick={() => toast.success('触发 Primary 按钮')}>Primary</RuiButton>
+              <RuiButton variant="secondary" icon="settings">Secondary</RuiButton>
+              <RuiButton
+                variant="soft"
+                icon="zap"
+                loading={probing}
+                tooltip="点击模拟异步探测"
+                onClick={() => {
+                  setProbing(true);
+                  setTimeout(() => {
+                    setProbing(false);
+                    toast.success('探测完成：延迟 116ms');
+                  }, 1000);
+                }}
+              >
+                {probing ? '探测中...' : '测速探测'}
+              </RuiButton>
+              <RuiButton variant="danger" icon="trash-2">Danger</RuiButton>
+              <RuiButton variant="ghost" icon="refresh-cw">Ghost</RuiButton>
             </div>
-            <div>
-              <span className="play-label">尺寸与禁用态</span>
-              <div className="play-row">
-                <RuiButton size="sm" variant="secondary">Small</RuiButton>
-                <RuiButton size="md" variant="secondary">Medium</RuiButton>
-                <RuiButton size="lg" variant="secondary">Large</RuiButton>
-                <RuiButton disabled variant="secondary">Disabled</RuiButton>
-              </div>
+            <div className="play-row">
+              <RuiButton size="sm" variant="secondary">Small</RuiButton>
+              <RuiButton size="md" variant="secondary">Medium</RuiButton>
+              <RuiButton size="lg" variant="secondary">Large</RuiButton>
+              <RuiButton disabled variant="secondary">Disabled</RuiButton>
             </div>
           </div>
         );
@@ -136,15 +231,9 @@ export function ComponentPlayground({
         return (
           <div className="play-stack">
             <div className="play-row" style={{ justifyContent: 'space-between' }}>
-              <span className="play-label" style={{ marginBottom: 0 }}>
-                共 {allIcons.length} 个内置 Lucide SVG 图标（点击复制图标名）
-              </span>
+              <span className="play-label" style={{ marginBottom: 0 }}>共 {allIcons.length} 个图标（点击复制名称）</span>
               <div style={{ width: 240 }}>
-                <RuiInput
-                  value={iconQuery}
-                  placeholder="过滤图标名称..."
-                  onChange={setIconQuery}
-                />
+                <RuiInput value={iconQuery} placeholder="过滤图标名称..." onChange={setIconQuery} />
               </div>
             </div>
             <div className="icon-grid">
@@ -164,193 +253,211 @@ export function ComponentPlayground({
           </div>
         );
 
-      case 'card':
+      case 'link':
         return (
-          <div className="play-card-grid">
-            <RuiCard
-              title="Default Card"
-              extra={<RuiBadge variant="brand">主卡片</RuiBadge>}
-              interactive
-            >
-              采用纯白底色、0.07 透明度极细描边与扩散阴影，悬停时轻微上浮 1px。
-            </RuiCard>
-            <RuiCard title="Soft Nested Card" variant="soft">
-              用于主卡片内部的次级嵌套模块，悬停时平滑提亮并浮现微阴影。
-            </RuiCard>
-            <RuiCard title="Recessed Surface" variant="recessed">
-              用于静默展示只读参数、状态摘要或辅助配置信息。
-            </RuiCard>
+          <RuiSpace size="lg">
+            <RuiLink variant="default" href="#link" onClick={(e) => { e.preventDefault(); toast.info('默认链接'); }}>默认链接</RuiLink>
+            <RuiLink variant="primary" icon="external-link" href="#link" onClick={(e) => { e.preventDefault(); toast.info('主色链接'); }}>主色链接</RuiLink>
+            <RuiLink variant="success" icon="check" href="#link" onClick={(e) => e.preventDefault()}>成功链接</RuiLink>
+            <RuiLink variant="warning" href="#link" onClick={(e) => e.preventDefault()}>警告链接</RuiLink>
+            <RuiLink variant="danger" href="#link" onClick={(e) => e.preventDefault()}>危险链接</RuiLink>
+            <RuiLink disabled>禁用链接</RuiLink>
+          </RuiSpace>
+        );
+
+      case 'divider':
+        return (
+          <div className="play-stack">
+            <div>上方区块内容</div>
+            <RuiDivider>默认居中分割线</RuiDivider>
+            <RuiDivider dashed align="left">左侧虚线标题</RuiDivider>
+            <div className="play-row">
+              <span>React TSX</span>
+              <RuiDivider orientation="vertical" />
+              <span>Vue 3</span>
+              <RuiDivider orientation="vertical" dashed />
+              <span>Vue 2</span>
+            </div>
           </div>
         );
 
-      case 'badge':
+      case 'space':
         return (
           <div className="play-stack">
-            <div>
-              <span className="play-label">语义胶囊徽章</span>
-              <div className="play-row">
-                <RuiBadge variant="success" dotStatus="live">健康正常</RuiBadge>
-                <RuiBadge variant="warning" dotStatus="warn">延迟偏高</RuiBadge>
-                <RuiBadge variant="danger" dotStatus="err">已熔断</RuiBadge>
-                <RuiBadge variant="brand">主模型</RuiBadge>
-                <RuiBadge variant="neutral" dotStatus="muted">备选兜底</RuiBadge>
-              </div>
-            </div>
-            <div>
-              <span className="play-label">独立呼吸状态点 (RuiStatusDot)</span>
-              <div className="play-row" style={{ gap: 18 }}>
-                <span className="play-dot-item"><RuiStatusDot status="live" /> Live</span>
-                <span className="play-dot-item"><RuiStatusDot status="warn" /> Warning</span>
-                <span className="play-dot-item"><RuiStatusDot status="err" /> Error</span>
-                <span className="play-dot-item"><RuiStatusDot status="muted" /> Muted</span>
-              </div>
-            </div>
+            <span className="play-label">水平弹性间距 (size="md")</span>
+            <RuiSpace size="md">
+              <RuiButton size="sm">操作一</RuiButton>
+              <RuiButton size="sm" variant="secondary">操作二</RuiButton>
+              <RuiButton size="sm" variant="soft">操作三</RuiButton>
+            </RuiSpace>
+            <span className="play-label">垂直堆叠间距 (direction="vertical", size="sm")</span>
+            <RuiSpace direction="vertical" size="sm">
+              <RuiBadge variant="brand">Item A</RuiBadge>
+              <RuiBadge variant="success">Item B</RuiBadge>
+            </RuiSpace>
           </div>
         );
 
       case 'input':
         return (
           <div className="play-stack" style={{ maxWidth: 520 }}>
-            <div>
-              <span className="play-label">单行输入框</span>
-              <RuiInput value={inputText} onChange={setInputText} placeholder="输入 API Base URL..." />
-            </div>
-            <div>
-              <span className="play-label">多行文本域</span>
-              <RuiInput textarea rows={3} value={textareaText} onChange={setTextareaText} />
-            </div>
-            <div>
-              <span className="play-label">禁用态</span>
-              <RuiInput disabled value="只读不可编辑字段" />
-            </div>
+            <RuiInput value={inputText} onChange={setInputText} placeholder="输入 API Base URL..." />
+            <RuiInput textarea rows={3} value={textareaText} onChange={setTextareaText} />
+            <RuiInput disabled value="只读禁用输入框" />
+          </div>
+        );
+
+      case 'input-number':
+        return (
+          <div className="play-row">
+            <RuiInputNumber value={numVal} min={5} max={60} step={5} onChange={setNumVal} />
+            <RuiInputNumber value={10} disabled />
+            <span className="mono-pill">超时限制: {numVal}s</span>
+          </div>
+        );
+
+      case 'checkbox':
+        return (
+          <RuiSpace size="lg">
+            <RuiCheckbox checked={checkA} onChange={setCheckA} label="启用指标持久化" />
+            <RuiCheckbox checked={checkB} indeterminate={!checkB} onChange={setCheckB} label="半选状态示例" />
+            <RuiCheckbox checked disabled label="禁用已选" />
+          </RuiSpace>
+        );
+
+      case 'radio':
+        return (
+          <div className="play-stack">
+            <RuiRadioGroup value={radioVal} options={RADIO_OPTIONS} onChange={(v) => { setRadioVal(v); toast.info(`已选择: ${v}`); }} />
+            <span className="mono-pill" style={{ width: 'fit-content' }}>value: {radioVal}</span>
           </div>
         );
 
       case 'switch':
         return (
-          <div className="play-row" style={{ gap: 24 }}>
-            <RuiSwitch
-              checked={switchA}
-              label="自动熔断保护"
-              onChange={(next) => {
-                setSwitchA(next);
-                toast.info(next ? '已开启自动熔断' : '已关闭自动熔断');
-              }}
-            />
-            <RuiSwitch
-              checked={switchB}
-              label="按需加载工具"
-              onChange={(next) => {
-                setSwitchB(next);
-                toast.info(next ? '已开启按需加载' : '已关闭按需加载');
-              }}
-            />
-            <RuiSwitch checked disabled label="禁用态（开启）" />
-          </div>
+          <RuiSpace size="lg">
+            <RuiSwitch checked={switchA} label="自动熔断保护" onChange={setSwitchA} />
+            <RuiSwitch checked={switchB} label="按需加载工具" onChange={setSwitchB} />
+            <RuiSwitch checked disabled label="禁用态" />
+          </RuiSpace>
         );
 
       case 'select':
         return (
-          <div className="play-row" style={{ alignItems: 'center' }}>
+          <div className="play-row">
             <div style={{ width: 320, maxWidth: '100%' }}>
-              <RuiSelect
-                fullWidth
-                value={selectedModel}
-                options={MODEL_OPTIONS}
-                onChange={(val) => {
-                  setSelectedModel(val);
-                  toast.success(`已选择模型: ${val}`);
-                }}
-              />
+              <RuiSelect fullWidth value={selectedModel} options={MODEL_OPTIONS} onChange={(val) => { setSelectedModel(val); toast.success(`已选择模型: ${val}`); }} />
             </div>
             <span className="mono-pill">selected: {selectedModel}</span>
           </div>
         );
 
-      case 'tabs':
+      case 'slider':
+        return (
+          <div className="play-stack" style={{ maxWidth: 420 }}>
+            <RuiSlider value={sliderVal} min={0} max={100} onChange={setSliderVal} />
+            <RuiSlider value={30} disabled />
+          </div>
+        );
+
+      case 'rate':
+        return (
+          <div className="play-row">
+            <RuiRate value={rateVal} onChange={(v) => { setRateVal(v); toast.info(`评分: ${v} 星`); }} />
+            <span className="mono-pill">{rateVal} / 5</span>
+          </div>
+        );
+
+      case 'date-picker':
+        return (
+          <div className="play-row">
+            <RuiDatePicker value={dateVal} onChange={(v) => { setDateVal(v); toast.info(`选择日期: ${v}`); }} />
+            <span className="mono-pill">{dateVal || '未选择'}</span>
+          </div>
+        );
+
+      case 'upload':
+        return (
+          <div style={{ maxWidth: 460 }}>
+            <RuiUpload files={uploadFiles} onChange={(next) => { setUploadFiles(next); toast.info(`当前文件数: ${next.length}`); }} />
+          </div>
+        );
+
+      case 'avatar':
+        return (
+          <RuiSpace size="md">
+            <RuiAvatar text="RU" size="sm" />
+            <RuiAvatar text="AI" size="md" />
+            <RuiAvatar icon="bot" size="lg" shape="square" />
+            <RuiAvatar icon="user" size="md" />
+          </RuiSpace>
+        );
+
+      case 'badge':
         return (
           <div className="play-stack">
-            <RuiTabs
-              items={DEMO_TABS}
-              value={activeTab}
-              onChange={(val) => {
-                setActiveTab(val);
-                toast.info(`已切换标签: ${val}`);
-              }}
-            />
-            <div className="play-tab-panel">
-              当前激活视图：<code>{activeTab}</code>
+            <div className="play-row">
+              <RuiBadge variant="success" dotStatus="live">健康正常</RuiBadge>
+              <RuiBadge variant="warning" dotStatus="warn">延迟偏高</RuiBadge>
+              <RuiBadge variant="danger" dotStatus="err">已熔断</RuiBadge>
+              <RuiBadge variant="brand">主模型</RuiBadge>
+              <RuiBadge variant="neutral" dotStatus="muted">备选兜底</RuiBadge>
+            </div>
+            <div className="play-row" style={{ gap: 18 }}>
+              <span className="play-dot-item"><RuiStatusDot status="live" /> Live</span>
+              <span className="play-dot-item"><RuiStatusDot status="warn" /> Warning</span>
+              <span className="play-dot-item"><RuiStatusDot status="err" /> Error</span>
+              <span className="play-dot-item"><RuiStatusDot status="muted" /> Muted</span>
             </div>
           </div>
         );
 
-      case 'modal':
+      case 'card':
         return (
-          <div className="play-row">
-            <RuiButton icon="layout-dashboard" onClick={() => setModalOpen(true)}>
-              打开模态弹窗
-            </RuiButton>
-            <RuiModal
-              open={modalOpen}
-              title="切换当前生效模型供应商"
-              onClose={() => setModalOpen(false)}
-              footer={
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <RuiButton variant="secondary" onClick={() => setModalOpen(false)}>
-                    取消
-                  </RuiButton>
-                  <RuiButton
-                    icon="check"
-                    onClick={() => {
-                      setModalOpen(false);
-                      toast.success('已完成供应商切换');
-                    }}
-                  >
-                    确认切换
-                  </RuiButton>
-                </div>
-              }
-            >
-              该弹窗使用 Body 级 Portal 渲染，支持点击半透明高斯模糊遮罩或按下 Esc 键快速关闭。
-            </RuiModal>
+          <div className="play-card-grid">
+            <RuiCard title="Default Card" extra={<RuiBadge variant="brand">主卡片</RuiBadge>} interactive>
+              纯白底色 + 0.07 透明度极细描边与扩散阴影。
+            </RuiCard>
+            <RuiCard title="Soft Nested" variant="soft">次级嵌套容器，悬停平滑提亮。</RuiCard>
+            <RuiCard title="Recessed" variant="recessed">静默辅助信息区。</RuiCard>
           </div>
         );
 
-      case 'toast':
+      case 'collapse':
+        return <RuiCollapse accordion defaultActiveKeys={['kv']} items={COLLAPSE_ITEMS} />;
+
+      case 'descriptions':
+        return <RuiDescriptions title="运行时节点详情" columns={2} items={DESC_ITEMS} />;
+
+      case 'empty':
         return (
-          <div className="play-row">
-            <RuiButton variant="secondary" icon="circle-check" onClick={() => toast.success('配置已保存并热重载生效')}>
-              Success
-            </RuiButton>
-            <RuiButton variant="secondary" icon="info" onClick={() => toast.info('正在同步远端模型清单...')}>
-              Info
-            </RuiButton>
-            <RuiButton variant="secondary" icon="triangle-alert" onClick={() => toast.warning('当前模型响应延迟偏高 (3820ms)')}>
-              Warning
-            </RuiButton>
-            <RuiButton variant="danger" icon="circle-alert" onClick={() => toast.error('探测失败：API Key 校验未通过')}>
-              Error
-            </RuiButton>
-          </div>
+          <RuiEmpty
+            description="暂无匹配的熔断告警记录"
+            action={<RuiButton size="sm" variant="secondary" icon="refresh-cw" onClick={() => toast.info('已重新拉取')}>刷新数据</RuiButton>}
+          />
         );
 
-      case 'tooltip':
+      case 'pagination':
         return (
-          <div className="play-row">
-            <RuiButton
-              variant="soft"
-              icon="info"
-              tooltip="浅色毛玻璃悬浮卡片（非原生黑色提示）"
-            >
-              悬停查看单行提示
-            </RuiButton>
-            <RuiButton
-              variant="secondary"
-              icon="sparkles"
-              tooltip={'支持多行文本与视口自动防溢出定位\n同时自动接管页面原生 [title] 属性'}
-            >
-              悬停查看多行提示
-            </RuiButton>
+          <RuiPagination
+            current={page}
+            total={48}
+            pageSize={10}
+            onChange={(p) => { setPage(p); toast.info(`切换至第 ${p} 页`); }}
+          />
+        );
+
+      case 'progress':
+        return (
+          <div className="play-stack" style={{ maxWidth: 460 }}>
+            <RuiProgress percent={progressVal} />
+            <RuiProgress percent={100} status="success" />
+            <RuiProgress percent={56} status="warning" />
+            <RuiProgress percent={28} status="danger" />
+            <div className="play-row">
+              <RuiButton size="sm" variant="secondary" onClick={() => setProgressVal((v) => Math.max(0, v - 10))}>-10%</RuiButton>
+              <RuiButton size="sm" variant="secondary" onClick={() => setProgressVal((v) => Math.min(100, v + 10))}>+10%</RuiButton>
+            </div>
           </div>
         );
 
@@ -366,7 +473,188 @@ export function ComponentPlayground({
             </div>
             <RuiSkeleton width="100%" height="14px" />
             <RuiSkeleton width="84%" height="14px" />
-            <RuiSkeleton width="66%" height="14px" />
+          </div>
+        );
+
+      case 'statistic':
+        return (
+          <div className="play-card-grid">
+            <RuiStatistic label="平均响应延迟" value={148} suffix="ms" trend="↓ 18.4% 较昨日" trendDirection="up" />
+            <RuiStatistic label="缓存命中率" value="91.6" suffix="%" trend="↑ +4.2%" trendDirection="up" />
+            <RuiStatistic label="熔断触发次数" value={2} suffix="次" trend="近 24 小时" trendDirection="neutral" />
+          </div>
+        );
+
+      case 'table':
+        return <RuiTable striped columns={TABLE_COLS} data={TABLE_ROWS} />;
+
+      case 'tag':
+        return (
+          <div className="play-row">
+            {tags.map((t, i) => (
+              <RuiTag
+                key={t}
+                variant={i === 0 ? 'brand' : i === 1 ? 'success' : i === 2 ? 'warning' : 'neutral'}
+                closable
+                onClose={() => { setTags((prev) => prev.filter((item) => item !== t)); toast.info(`已移除标签: ${t}`); }}
+              >
+                {t}
+              </RuiTag>
+            ))}
+            {tags.length < 4 ? (
+              <RuiButton size="sm" variant="ghost" onClick={() => setTags(['Vision', 'ToolCall', 'KV-Cache', 'Fast'])}>
+                重置标签
+              </RuiButton>
+            ) : null}
+          </div>
+        );
+
+      case 'timeline':
+        return <RuiTimeline items={TIMELINE_ITEMS} />;
+
+      case 'breadcrumb':
+        return (
+          <RuiBreadcrumb
+            items={BREADCRUMB_ITEMS}
+            onSelect={(item) => toast.info(`导航至: ${item.label}`)}
+          />
+        );
+
+      case 'dropdown':
+        return (
+          <RuiDropdown
+            items={DROPDOWN_ITEMS}
+            onSelect={(_key, item) => toast.info(`执行菜单操作: ${item.label}`)}
+          >
+            <RuiButton variant="secondary" icon="chevron-down">更多模型操作</RuiButton>
+          </RuiDropdown>
+        );
+
+      case 'steps':
+        return (
+          <div className="play-stack">
+            <RuiSteps current={stepIdx} items={STEP_ITEMS} />
+            <div className="play-row">
+              <RuiButton size="sm" variant="secondary" onClick={() => setStepIdx((i) => Math.max(0, i - 1))}>上一步</RuiButton>
+              <RuiButton size="sm" onClick={() => setStepIdx((i) => Math.min(3, i + 1))}>下一步</RuiButton>
+            </div>
+          </div>
+        );
+
+      case 'tabs':
+        return (
+          <div className="play-stack">
+            <RuiTabs items={DEMO_TABS} value={activeTab} onChange={(val) => { setActiveTab(val); toast.info(`已切换标签: ${val}`); }} />
+            <div className="play-tab-panel">当前激活视图：<code>{activeTab}</code></div>
+          </div>
+        );
+
+      case 'alert':
+        return (
+          <div className="play-stack">
+            {showAlert ? (
+              <RuiAlert
+                type="info"
+                closable
+                title="KV-Cache 命中优化已启用"
+                description="静态系统提示词已前置固定，动态时间戳已后置，显著降低每轮 Token 费用。"
+                onClose={() => setShowAlert(false)}
+              />
+            ) : (
+              <RuiButton size="sm" variant="secondary" onClick={() => setShowAlert(true)}>重新显示 Alert</RuiButton>
+            )}
+            <RuiAlert type="success" title="全部健康模型均在线" />
+            <RuiAlert type="warning" title="SiliconFlow 延迟超过 3000ms" />
+            <RuiAlert type="error" title="连接被拒绝：请检查 API Key 权限" />
+          </div>
+        );
+
+      case 'drawer':
+        return (
+          <div className="play-row">
+            <RuiButton icon="panel-left-open" onClick={() => setDrawerOpen(true)}>打开右侧抽屉</RuiButton>
+            <RuiDrawer
+              open={drawerOpen}
+              title="模型供应商参数配置"
+              onClose={() => setDrawerOpen(false)}
+              footer={
+                <>
+                  <RuiButton variant="secondary" onClick={() => setDrawerOpen(false)}>取消</RuiButton>
+                  <RuiButton icon="save" onClick={() => { setDrawerOpen(false); toast.success('抽屉配置已保存'); }}>保存</RuiButton>
+                </>
+              }
+            >
+              <div className="play-stack">
+                <div><span className="play-label">供应商地址</span><RuiInput value={inputText} onChange={setInputText} /></div>
+                <div><span className="play-label">超时秒数</span><RuiInputNumber value={numVal} min={5} max={60} onChange={setNumVal} /></div>
+                <RuiSwitch checked={switchA} label="启用自动熔断降级" onChange={setSwitchA} />
+              </div>
+            </RuiDrawer>
+          </div>
+        );
+
+      case 'modal':
+        return (
+          <div className="play-row">
+            <RuiButton icon="layout-dashboard" onClick={() => setModalOpen(true)}>打开对话框</RuiButton>
+            <RuiModal
+              open={modalOpen}
+              title="切换当前生效模型供应商"
+              onClose={() => setModalOpen(false)}
+              footer={
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <RuiButton variant="secondary" onClick={() => setModalOpen(false)}>取消</RuiButton>
+                  <RuiButton icon="check" onClick={() => { setModalOpen(false); toast.success('已完成供应商切换'); }}>确认切换</RuiButton>
+                </div>
+              }
+            >
+              该弹窗使用 Body 级 Portal 渲染，支持点击半透明高斯模糊遮罩或按下 Esc 键快速关闭。
+            </RuiModal>
+          </div>
+        );
+
+      case 'popconfirm':
+        return (
+          <RuiPopconfirm
+            title="确认强制熔断当前模型？"
+            confirmText="立即熔断"
+            onConfirm={() => toast.warning('已手动触发模型熔断')}
+            onCancel={() => toast.info('已取消操作')}
+          >
+            <RuiButton variant="danger" icon="ban">强制熔断</RuiButton>
+          </RuiPopconfirm>
+        );
+
+      case 'result':
+        return (
+          <RuiResult
+            status="success"
+            title="组件库部署校验通过"
+            subtitle="Vanilla TS、React TSX、Vue 3 (.vue) 与 Vue 2 (.ts) 全部严格类型检查无报错。"
+            extra={
+              <>
+                <RuiButton icon="check" onClick={onBackToOverview}>返回总览</RuiButton>
+                <RuiButton variant="secondary" onClick={() => toast.success('已重新校验')}>再次验证</RuiButton>
+              </>
+            }
+          />
+        );
+
+      case 'toast':
+        return (
+          <div className="play-row">
+            <RuiButton variant="secondary" icon="circle-check" onClick={() => toast.success('配置已保存并热重载生效')}>Success</RuiButton>
+            <RuiButton variant="secondary" icon="info" onClick={() => toast.info('正在同步远端模型清单...')}>Info</RuiButton>
+            <RuiButton variant="secondary" icon="triangle-alert" onClick={() => toast.warning('当前模型响应延迟偏高 (3820ms)')}>Warning</RuiButton>
+            <RuiButton variant="danger" icon="circle-alert" onClick={() => toast.error('探测失败：API Key 校验未通过')}>Error</RuiButton>
+          </div>
+        );
+
+      case 'tooltip':
+        return (
+          <div className="play-row">
+            <RuiButton variant="soft" icon="info" tooltip="浅色毛玻璃悬浮卡片（非原生黑色提示）">悬停查看单行提示</RuiButton>
+            <RuiButton variant="secondary" icon="sparkles" tooltip={'支持多行文本与视口自动防溢出定位\n同时自动接管页面原生 [title] 属性'}>悬停查看多行提示</RuiButton>
           </div>
         );
     }
@@ -380,21 +668,15 @@ export function ComponentPlayground({
           <span>Overview 组件总览</span>
         </button>
         <RuiIcon name="chevron-right" size={13} style={{ color: '#94a3b8' }} />
-        <span className="crumb-current">
-          {doc.name} {doc.zhName}
-        </span>
+        <span className="crumb-current">{doc.name} {doc.zhName}</span>
       </div>
 
       <div className="detail-header">
         <div>
-          <h1>
-            {doc.name} <span className="detail-zh">{doc.zhName}</span>
-          </h1>
+          <h1>{doc.name} <span className="detail-zh">{doc.zhName}</span></h1>
           <p>{doc.summary}</p>
         </div>
-        <RuiButton variant="secondary" size="sm" icon="arrow-up" onClick={onBackToOverview}>
-          返回总览
-        </RuiButton>
+        <RuiButton variant="secondary" size="sm" icon="arrow-up" onClick={onBackToOverview}>返回总览</RuiButton>
       </div>
 
       <RuiCard title="交互演示 (Live Playground)" className="detail-section">
@@ -451,11 +733,7 @@ export function ComponentPlayground({
 
       <div className="detail-pager">
         {prevDoc ? (
-          <button
-            type="button"
-            className="pager-btn"
-            onClick={() => onSelectComponent(prevDoc.id)}
-          >
+          <button type="button" className="pager-btn" onClick={() => onSelectComponent(prevDoc.id)}>
             <RuiIcon name="chevron-left" size={14} />
             <div>
               <span className="pager-hint">上一个组件</span>
@@ -466,11 +744,7 @@ export function ComponentPlayground({
           <span />
         )}
         {nextDoc ? (
-          <button
-            type="button"
-            className="pager-btn pager-btn--next"
-            onClick={() => onSelectComponent(nextDoc.id)}
-          >
+          <button type="button" className="pager-btn pager-btn--next" onClick={() => onSelectComponent(nextDoc.id)}>
             <div>
               <span className="pager-hint">下一个组件</span>
               <strong>{nextDoc.name} {nextDoc.zhName}</strong>

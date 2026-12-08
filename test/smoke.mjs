@@ -6,10 +6,15 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const pkgRoot = path.resolve(__dirname, '..');
 
-// 1. Verify stylesheet exists & defines core light-glass selectors
+// 1. Verify stylesheet exists & defines core + extended light-glass selectors
 const cssPath = path.join(pkgRoot, 'src/styles/richuff-ui.css');
 const css = fs.readFileSync(cssPath, 'utf-8');
-for (const selector of ['.rui-card', '.rui-btn', '.rui-select', '.rui-tooltip', '.rui-toast', '.rui-modal', '.rui-switch', '.rui-tabs']) {
+for (const selector of [
+  '.rui-card', '.rui-btn', '.rui-select', '.rui-tooltip', '.rui-toast', '.rui-modal',
+  '.rui-switch', '.rui-tabs', '.rui-checkbox', '.rui-radio', '.rui-slider', '.rui-rate',
+  '.rui-table', '.rui-pagination', '.rui-collapse', '.rui-timeline', '.rui-drawer',
+  '.rui-alert', '.rui-popconfirm', '.rui-result', '.rui-dropdown-menu',
+]) {
   assert.ok(css.includes(selector), `Missing CSS rule for ${selector}`);
 }
 
@@ -29,13 +34,20 @@ for (const file of [...collectSourceFiles(path.join(pkgRoot, 'src')), ...collect
   assert.ok(!/:\s*any\b|\bas\s+any\b/.test(content), `Found forbidden 'any' in ${file}`);
 }
 
-// 3. Verify Vue 3 SFC (.vue) files exist
-const vue3Components = [
-  'RuiIcon.vue', 'RuiButton.vue', 'RuiCard.vue', 'RuiBadge.vue', 'RuiStatusDot.vue',
-  'RuiInput.vue', 'RuiSwitch.vue', 'RuiTabs.vue', 'RuiSelect.vue', 'RuiModal.vue', 'RuiSkeleton.vue',
+// 3. Verify all 38 Vue 3 SFC (.vue) component files exist
+const componentNames = [
+  'RuiIcon', 'RuiButton', 'RuiLink', 'RuiDivider', 'RuiSpace',
+  'RuiCard', 'RuiBadge', 'RuiStatusDot', 'RuiTag', 'RuiAvatar',
+  'RuiProgress', 'RuiStatistic', 'RuiTable', 'RuiPagination', 'RuiCollapse',
+  'RuiTimeline', 'RuiEmpty', 'RuiDescriptions', 'RuiInput', 'RuiInputNumber',
+  'RuiCheckbox', 'RuiRadioGroup', 'RuiSwitch', 'RuiSelect', 'RuiSlider',
+  'RuiRate', 'RuiDatePicker', 'RuiUpload', 'RuiTabs', 'RuiBreadcrumb',
+  'RuiSteps', 'RuiDropdown', 'RuiAlert', 'RuiModal', 'RuiDrawer',
+  'RuiPopconfirm', 'RuiResult', 'RuiSkeleton',
 ];
-for (const file of vue3Components) {
-  assert.ok(fs.existsSync(path.join(pkgRoot, 'src/vue/components', file)), `Missing Vue 3 SFC: ${file}`);
+
+for (const name of componentNames) {
+  assert.ok(fs.existsSync(path.join(pkgRoot, 'src/vue/components', `${name}.vue`)), `Missing Vue 3 SFC: ${name}.vue`);
 }
 
 // 4. Verify compiled dist/ runtime exports & declarations (Vanilla, React, Vue 2)
@@ -44,29 +56,28 @@ const vanillaMod = await import('../dist/vanilla/index.js');
 const reactMod = await import('../dist/react/index.js');
 const vue2Mod = await import('../dist/vue2/index.js');
 
-for (const fn of [
-  'createIcon', 'createButton', 'createCard', 'createBadge', 'createInput',
-  'createSwitch', 'createTabs', 'createSelect', 'createModal', 'createSkeleton',
-  'initTooltip', 'toast',
-]) {
+const vanillaFns = [
+  'createIcon', 'createButton', 'createLink', 'createDivider', 'createSpace',
+  'createCard', 'createBadge', 'createTag', 'createAvatar', 'createProgress',
+  'createStatistic', 'createTable', 'createPagination', 'createCollapse', 'createTimeline',
+  'createEmpty', 'createDescriptions', 'createInput', 'createInputNumber', 'createCheckbox',
+  'createRadioGroup', 'createSwitch', 'createSelect', 'createSlider', 'createRate',
+  'createDatePicker', 'createUpload', 'createTabs', 'createBreadcrumb', 'createSteps',
+  'createDropdown', 'createAlert', 'createModal', 'createDrawer', 'createPopconfirm',
+  'createResult', 'createSkeleton', 'initTooltip', 'toast',
+];
+
+for (const fn of vanillaFns) {
   assert.ok(vanillaMod[fn], `Missing vanilla export: ${fn}`);
   assert.ok(mainMod[fn], `Missing main export: ${fn}`);
 }
 assert.equal(mainMod.resolveIconName('fa-solid fa-bolt'), 'zap');
 
-for (const sym of [
-  'RuiIcon', 'RuiButton', 'RuiCard', 'RuiBadge', 'RuiStatusDot',
-  'RuiInput', 'RuiSwitch', 'RuiTabs', 'RuiSelect', 'RuiModal',
-  'RuiSkeleton', 'RuiTooltipProvider', 'useTooltip', 'useToast', 'toast',
-]) {
+for (const sym of [...componentNames, 'RuiTooltipProvider', 'useTooltip', 'useToast', 'toast']) {
   assert.ok(reactMod[sym], `Missing React export: ${sym}`);
 }
 
-for (const sym of [
-  'RuiIcon', 'RuiButton', 'RuiCard', 'RuiBadge', 'RuiStatusDot',
-  'RuiInput', 'RuiSwitch', 'RuiTabs', 'RuiSelect', 'RuiModal',
-  'RuiSkeleton', 'vTooltip', 'RichuffUIPlugin', 'toast',
-]) {
+for (const sym of [...componentNames, 'vTooltip', 'RichuffUIPlugin', 'toast']) {
   assert.ok(vue2Mod[sym], `Missing Vue 2 export: ${sym}`);
 }
 
@@ -74,4 +85,4 @@ assert.ok(fs.existsSync(path.join(pkgRoot, 'dist/react/index.d.ts')), 'Missing d
 assert.ok(fs.existsSync(path.join(pkgRoot, 'dist/vue2/index.d.ts')), 'Missing dist/vue2/index.d.ts');
 assert.ok(fs.existsSync(path.join(pkgRoot, 'dist/vanilla/index.d.ts')), 'Missing dist/vanilla/index.d.ts');
 
-console.log('RICHUFF_UI_VUE3_SFC_AND_VUE2_TS_OK');
+console.log(`RICHUFF_UI_FULL_39_COMPONENTS_OK (${componentNames.length} UI components + Toast/Tooltip)`);
