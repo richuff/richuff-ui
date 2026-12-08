@@ -1,17 +1,29 @@
 import { LUCIDE_ICONS, resolveIconName } from '../icons/lucideRegistry.js';
+import type { PopperPosition, PopperPositionOptions, SelectOptionInput, SelectOptionItem } from '../types/index.js';
 
-export function cn(...parts) {
-  return parts.flat().filter(Boolean).join(' ');
+export interface CreateSvgOptions {
+  className?: string;
+  size?: string | number;
+  strokeWidth?: string | number;
+  title?: string;
+  spin?: boolean;
 }
 
-export function getZoom() {
+export function cn(...parts: Array<string | false | null | undefined>): string {
+  return parts.filter((p): p is string => Boolean(p)).join(' ');
+}
+
+export function getZoom(): number {
   if (typeof document === 'undefined' || typeof getComputedStyle === 'undefined') return 1;
-  const raw = getComputedStyle(document.documentElement).zoom;
+  const raw = getComputedStyle(document.documentElement).getPropertyValue('zoom');
   const z = parseFloat(raw);
   return Number.isFinite(z) && z > 0 ? z : 1;
 }
 
-export function computePopperPosition(triggerEl, { minWidth = 210, fullWidth = false, maxPopperHeight = 240, gap = 6 } = {}) {
+export function computePopperPosition(
+  triggerEl: HTMLElement,
+  { minWidth = 210, fullWidth = false, maxPopperHeight = 240, gap = 6 }: PopperPositionOptions = {},
+): PopperPosition {
   const rect = triggerEl.getBoundingClientRect();
   const zoom = getZoom();
   const viewW = window.innerWidth / zoom;
@@ -33,24 +45,27 @@ export function computePopperPosition(triggerEl, { minWidth = 210, fullWidth = f
   };
 }
 
-export function normalizeSelectOptions(options = []) {
-  return (options || []).map((opt) => {
+export function normalizeSelectOptions(options: readonly SelectOptionInput[] = []): SelectOptionItem[] {
+  return options.map((opt) => {
     if (typeof opt === 'string' || typeof opt === 'number') {
       return { value: String(opt), label: String(opt), disabled: false, group: null };
     }
     return {
-      value: opt?.value == null ? '' : String(opt.value),
-      label: opt?.label != null ? String(opt.label) : String(opt?.value ?? ''),
-      disabled: Boolean(opt?.disabled),
-      group: opt?.group || null,
+      value: opt.value ?? '',
+      label: opt.label ?? opt.value ?? '',
+      disabled: Boolean(opt.disabled),
+      group: opt.group ?? null,
     };
   });
 }
 
-export function createSvgElement(name, { className = '', size = '1.08em', strokeWidth = 1.75, title = '', spin = false } = {}) {
+export function createSvgElement(
+  name: string,
+  { className = '', size = '1.08em', strokeWidth = 1.75, title = '', spin = false }: CreateSvgOptions = {},
+): SVGSVGElement {
   const svgNS = 'http://www.w3.org/2000/svg';
   const iconKey = resolveIconName(name);
-  const nodes = LUCIDE_ICONS[iconKey] || [];
+  const nodes = LUCIDE_ICONS[iconKey] ?? [];
 
   const svg = document.createElementNS(svgNS, 'svg');
   svg.setAttribute('xmlns', svgNS);
@@ -73,7 +88,7 @@ export function createSvgElement(name, { className = '', size = '1.08em', stroke
 
   for (const [tag, attrs] of nodes) {
     const child = document.createElementNS(svgNS, tag);
-    for (const [k, v] of Object.entries(attrs || {})) {
+    for (const [k, v] of Object.entries(attrs)) {
       child.setAttribute(k, String(v));
     }
     svg.appendChild(child);

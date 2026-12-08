@@ -1,8 +1,9 @@
 import { cn, createSvgElement } from './dom.js';
+import type { ToastApi, ToastOptions, ToastType } from '../types/index.js';
 
-let containerEl = null;
+let containerEl: HTMLDivElement | null = null;
 
-function ensureContainer() {
+function ensureContainer(): HTMLDivElement | null {
   if (typeof document === 'undefined') return null;
   if (containerEl && document.body.contains(containerEl)) return containerEl;
   containerEl = document.createElement('div');
@@ -12,18 +13,18 @@ function ensureContainer() {
   return containerEl;
 }
 
-const ICON_BY_TYPE = {
+const ICON_BY_TYPE: Record<ToastType, { name: string; color: string }> = {
   success: { name: 'circle-check', color: '#10b981' },
   error: { name: 'circle-alert', color: '#f43f5e' },
   warning: { name: 'triangle-alert', color: '#f59e0b' },
   info: { name: 'info', color: '#4f46e5' },
 };
 
-function show(message, typeOrOptions = 'success') {
-  const opts = typeof typeOrOptions === 'string'
+function show(message: string, typeOrOptions: ToastType | ToastOptions = 'success'): () => void {
+  const opts: ToastOptions = typeof typeOrOptions === 'string'
     ? { type: typeOrOptions }
-    : (typeOrOptions || {});
-  const type = opts.type && ICON_BY_TYPE[opts.type] ? opts.type : 'info';
+    : typeOrOptions;
+  const type: ToastType = opts.type && opts.type in ICON_BY_TYPE ? opts.type : 'info';
   const duration = opts.duration ?? 3200;
 
   const container = ensureContainer();
@@ -44,7 +45,7 @@ function show(message, typeOrOptions = 'success') {
 
   const msgSpan = document.createElement('span');
   msgSpan.className = 'rui-toast__msg';
-  msgSpan.textContent = String(message ?? '');
+  msgSpan.textContent = message;
   el.appendChild(msgSpan);
 
   const closeBtn = document.createElement('button');
@@ -55,9 +56,9 @@ function show(message, typeOrOptions = 'success') {
   closeBtn.appendChild(createSvgElement('x', { size: 14 }));
   el.appendChild(closeBtn);
 
-  let timer = null;
-  const dismiss = () => {
-    if (timer) {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const dismiss = (): void => {
+    if (timer !== null) {
       clearTimeout(timer);
       timer = null;
     }
@@ -73,7 +74,7 @@ function show(message, typeOrOptions = 'success') {
   return dismiss;
 }
 
-export const toast = {
+export const toast: ToastApi = {
   show,
   success: (msg, duration) => show(msg, { type: 'success', duration }),
   error: (msg, duration) => show(msg, { type: 'error', duration }),

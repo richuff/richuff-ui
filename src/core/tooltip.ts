@@ -1,4 +1,5 @@
 import { getZoom } from './dom.js';
+import type { TooltipController, TooltipOptions } from '../types/index.js';
 
 /**
  * Initialize a global or scoped light-glass floating tooltip controller.
@@ -9,7 +10,7 @@ export function initTooltip({
   delay = 180,
   quickDelay = 40,
   selector = '[title], [data-tooltip]',
-} = {}) {
+}: TooltipOptions = {}): TooltipController {
   if (!root || typeof document === 'undefined') {
     return { destroy() {} };
   }
@@ -19,11 +20,11 @@ export function initTooltip({
   tip.setAttribute('role', 'tooltip');
   document.body.appendChild(tip);
 
-  let activeTarget = null;
-  let showTimer = null;
+  let activeTarget: HTMLElement | null = null;
+  let showTimer: ReturnType<typeof setTimeout> | null = null;
 
-  const hideTip = () => {
-    if (showTimer) {
+  const hideTip = (): void => {
+    if (showTimer !== null) {
       clearTimeout(showTimer);
       showTimer = null;
     }
@@ -31,8 +32,8 @@ export function initTooltip({
     tip.classList.remove('rui-tooltip-visible');
   };
 
-  const positionAndShow = (el, text) => {
-    if (!el || !text || !document.contains(el)) return;
+  const positionAndShow = (el: HTMLElement, text: string): void => {
+    if (!text || !document.contains(el)) return;
     tip.textContent = text;
     tip.classList.remove('rui-tooltip-bottom');
     tip.style.left = '0px';
@@ -45,16 +46,16 @@ export function initTooltip({
     const vh = window.innerHeight / zoom;
     const gap = 8;
 
-    let left = (rect.left / zoom) + (rect.width / zoom) / 2 - (tipRect.width / zoom) / 2;
-    left = Math.max(10, Math.min(left, vw - (tipRect.width / zoom) - 10));
+    let left = rect.left / zoom + rect.width / zoom / 2 - tipRect.width / zoom / 2;
+    left = Math.max(10, Math.min(left, vw - tipRect.width / zoom - 10));
 
-    let top = (rect.top / zoom) - (tipRect.height / zoom) - gap;
+    let top = rect.top / zoom - tipRect.height / zoom - gap;
     let isBottom = false;
     if (top < 8) {
-      top = (rect.bottom / zoom) + gap;
+      top = rect.bottom / zoom + gap;
       isBottom = true;
-      if (top + (tipRect.height / zoom) > vh - 8) {
-        top = Math.max(8, vh - (tipRect.height / zoom) - 8);
+      if (top + tipRect.height / zoom > vh - 8) {
+        top = Math.max(8, vh - tipRect.height / zoom - 8);
       }
     }
 
@@ -64,8 +65,7 @@ export function initTooltip({
     tip.classList.add('rui-tooltip-visible');
   };
 
-  const extractTooltip = (el) => {
-    if (!el) return '';
+  const extractTooltip = (el: HTMLElement): string => {
     const rawTitle = el.getAttribute('title');
     if (rawTitle !== null) {
       const trimmed = rawTitle.trim();
@@ -76,11 +76,16 @@ export function initTooltip({
       }
       el.removeAttribute('title');
     }
-    return (el.getAttribute('data-tooltip') || '').trim();
+    return (el.getAttribute('data-tooltip') ?? '').trim();
   };
 
-  const onEnter = (e) => {
-    const target = e.target?.closest?.(selector);
+  const onEnter = (e: Event): void => {
+    const eventTarget = e.target;
+    if (!(eventTarget instanceof Element)) {
+      if (activeTarget) hideTip();
+      return;
+    }
+    const target = eventTarget.closest<HTMLElement>(selector);
     if (!target) {
       if (activeTarget) hideTip();
       return;
@@ -91,7 +96,7 @@ export function initTooltip({
       return;
     }
     if (activeTarget === target && tip.classList.contains('rui-tooltip-visible')) return;
-    if (showTimer) clearTimeout(showTimer);
+    if (showTimer !== null) clearTimeout(showTimer);
     activeTarget = target;
     const wait = tip.classList.contains('rui-tooltip-visible') ? quickDelay : delay;
     showTimer = setTimeout(() => {
@@ -99,15 +104,16 @@ export function initTooltip({
     }, wait);
   };
 
-  const onLeave = (e) => {
+  const onLeave = (e: Event): void => {
     if (!activeTarget) return;
-    const related = e.relatedTarget;
-    if (related && activeTarget.contains(related)) return;
+    const mouseEvent = e as MouseEvent;
+    const related = mouseEvent.relatedTarget;
+    if (related instanceof Node && activeTarget.contains(related)) return;
     hideTip();
   };
 
-  const onKeyDown = (e) => {
-    if (e.key === 'Escape') hideTip();
+  const onKeyDown = (e: Event): void => {
+    if ((e as KeyboardEvent).key === 'Escape') hideTip();
   };
 
   root.addEventListener('mouseover', onEnter, true);
@@ -117,7 +123,7 @@ export function initTooltip({
   root.addEventListener('keydown', onKeyDown, true);
 
   return {
-    destroy() {
+    destroy(): void {
       hideTip();
       root.removeEventListener('mouseover', onEnter, true);
       root.removeEventListener('mouseout', onLeave, true);
