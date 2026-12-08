@@ -1,17 +1,17 @@
 import type { App, Plugin } from 'vue';
 import { initTooltip } from '../core/tooltip.js';
 import { toast } from '../core/toast.js';
-import { RuiIcon } from './components/RuiIcon.js';
-import { RuiButton } from './components/RuiButton.js';
-import { RuiCard } from './components/RuiCard.js';
-import { RuiBadge } from './components/RuiBadge.js';
-import { RuiStatusDot } from './components/RuiStatusDot.js';
-import { RuiInput } from './components/RuiInput.js';
-import { RuiSwitch } from './components/RuiSwitch.js';
-import { RuiTabs } from './components/RuiTabs.js';
-import { RuiSelect } from './components/RuiSelect.js';
-import { RuiModal } from './components/RuiModal.js';
-import { RuiSkeleton } from './components/RuiSkeleton.js';
+import RuiIcon from './components/RuiIcon.vue';
+import RuiButton from './components/RuiButton.vue';
+import RuiCard from './components/RuiCard.vue';
+import RuiBadge from './components/RuiBadge.vue';
+import RuiStatusDot from './components/RuiStatusDot.vue';
+import RuiInput from './components/RuiInput.vue';
+import RuiSwitch from './components/RuiSwitch.vue';
+import RuiTabs from './components/RuiTabs.vue';
+import RuiSelect from './components/RuiSelect.vue';
+import RuiModal from './components/RuiModal.vue';
+import RuiSkeleton from './components/RuiSkeleton.vue';
 import { vTooltip } from './directives.js';
 
 export interface RichuffUIPluginOptions {
