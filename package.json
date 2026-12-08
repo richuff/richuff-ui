@@ -1,0 +1,61 @@
+{
+  "name": "richuff-ui",
+  "version": "1.0.0",
+  "description": "Lightweight commercial light-glass UI component library for Vanilla JS, Vue 3, and React.",
+  "type": "module",
+  "main": "./src/index.js",
+  "module": "./src/index.js",
+  "style": "./src/styles/richuff-ui.css",
+  "exports": {
+    ".": {
+      "import": "./src/index.js"
+    },
+    "./vanilla": {
+      "import": "./src/vanilla/index.js"
+    },
+    "./react": {
+      "import": "./src/react/index.js"
+    },
+    "./vue": {
+      "import": "./src/vue/index.js"
+    },
+    "./icons": {
+      "import": "./src/icons/lucideRegistry.js"
+    },
+    "./style.css": "./src/styles/richuff-ui.css"
+  },
+  "files": [
+    "src",
+    "index.html",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0",
+    "vue": ">=3.3.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "test": "node test/smoke.mjs",
+    "preview": "python -m http.server 4173"
+  },
+  "keywords": [
+    "ui",
+    "component-library",
+    "vanilla-js",
+    "vue3",
+    "react",
+    "light-glass"
+  ],
+  "license": "MIT"
+}
