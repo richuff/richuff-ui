@@ -1,5 +1,6 @@
 import type { ChartSeriesData } from '../../types/index.js';
 import { buildCartesianGeometry, nextChartId, resolveChartColor } from '../../core/chart.js';
+import { bindChartInteraction } from '../../core/chartInteraction.js';
 import {
   createChartEmpty,
   createChartLegend,
@@ -69,5 +70,12 @@ export function createLineChart({
   canvas.appendChild(renderCartesianSvg(geometry, labels, 'line', ariaLabel, showGrid, nextChartId('rui-line')));
   root.appendChild(canvas);
 
-  return { el: root, destroy: () => root.remove() };
+  const unbind = bindChartInteraction(root);
+  return {
+    el: root,
+    destroy: () => {
+      unbind();
+      root.remove();
+    },
+  };
 }

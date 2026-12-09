@@ -4,6 +4,7 @@ import {
   formatCompactNumber,
   formatPercent,
 } from '../../core/chart.js';
+import { bindChartInteraction } from '../../core/chartInteraction.js';
 import type { PieChartDataItem } from '../../types/index.js';
 import type { Vue2ComponentOptions, Vue2CreateElement, Vue2VNode } from '../types.js';
 
@@ -19,7 +20,11 @@ export interface RuiPieChartProps extends Record<string, unknown> {
   ariaLabel: string;
 }
 
-export const RuiPieChart: Vue2ComponentOptions<RuiPieChartProps> = {
+export interface RuiPieChartData extends Record<string, unknown> {
+  unbind: (() => void) | null;
+}
+
+export const RuiPieChart: Vue2ComponentOptions<RuiPieChartProps, RuiPieChartData> = {
   name: 'RuiPieChart',
   props: {
     data: { type: Array, default: () => [] },
@@ -31,6 +36,16 @@ export const RuiPieChart: Vue2ComponentOptions<RuiPieChartProps> = {
     centerLabel: { type: String, default: '' },
     centerValue: { type: String, default: '' },
     ariaLabel: { type: String, default: '饼图' },
+  },
+  data() {
+    return { unbind: null };
+  },
+  mounted() {
+    if (this.$el) this.unbind = bindChartInteraction(this.$el);
+  },
+  beforeDestroy() {
+    this.unbind?.();
+    this.unbind = null;
   },
   render(h: Vue2CreateElement): Vue2VNode {
     const extraClass = typeof this.$attrs.class === 'string' ? this.$attrs.class : '';
@@ -54,10 +69,11 @@ export const RuiPieChart: Vue2ComponentOptions<RuiPieChartProps> = {
       svgChildren.push(
         h('circle', {
           attrs: {
-            class: 'rui-chart__donut-hole',
+            class: 'rui-chart__track',
             cx: geometry.cx,
             cy: geometry.cy,
-            r: geometry.innerRadius,
+            r: (geometry.radius + geometry.innerRadius) / 2,
+            'stroke-width': geometry.radius - geometry.innerRadius,
           },
         }),
       );
@@ -70,46 +86,52 @@ export const RuiPieChart: Vue2ComponentOptions<RuiPieChartProps> = {
             d: slice.path,
             fill: slice.color,
             'fill-rule': 'evenodd',
+            stroke: geometry.innerRadius > 0 ? slice.color : '#ffffff',
+            'stroke-width': geometry.innerRadius > 0 ? 0 : 2,
+            'data-rui-chart-item': slice.name,
+            'data-rui-chart-value': formatCompactNumber(slice.value),
+            'data-rui-chart-meta': formatPercent(slice.percent),
+            'data-rui-chart-label': slice.name,
             'data-tooltip': `${slice.name}: ${formatCompactNumber(slice.value)} (${formatPercent(slice.percent)})`,
           },
         }),
       );
     }
-    if (geometry.innerRadius > 0 && (this.centerLabel || this.centerValue)) {
-      if (this.centerValue) {
-        svgChildren.push(
-          h(
-            'text',
-            {
-              attrs: {
-                class: 'rui-chart__donut-value',
-                x: geometry.cx,
-                y: this.centerLabel ? geometry.cy - 2 : geometry.cy,
-                'text-anchor': 'middle',
-                'dominant-baseline': 'middle',
-              },
+    if (geometry.innerRadius > 0) {
+      svgChildren.push(
+        h(
+          'text',
+          {
+            attrs: {
+              class: 'rui-chart__donut-value',
+              x: geometry.cx,
+              y: geometry.cy - 8,
+              'text-anchor': 'middle',
+              'dominant-baseline': 'middle',
+              'data-rui-chart-center': 'value',
+              'data-rui-chart-default': this.centerValue,
             },
-            [this.centerValue],
-          ),
-        );
-      }
-      if (this.centerLabel) {
-        svgChildren.push(
-          h(
-            'text',
-            {
-              attrs: {
-                class: 'rui-chart__donut-label',
-                x: geometry.cx,
-                y: this.centerValue ? geometry.cy + 22 : geometry.cy,
-                'text-anchor': 'middle',
-                'dominant-baseline': 'middle',
-              },
+          },
+          [this.centerValue],
+        ),
+      );
+      svgChildren.push(
+        h(
+          'text',
+          {
+            attrs: {
+              class: 'rui-chart__donut-label',
+              x: geometry.cx,
+              y: geometry.cy + 14,
+              'text-anchor': 'middle',
+              'dominant-baseline': 'middle',
+              'data-rui-chart-center': 'label',
+              'data-rui-chart-default': this.centerLabel,
             },
-            [this.centerLabel],
-          ),
-        );
-      }
+          },
+          [this.centerLabel],
+        ),
+      );
     }
 
     const svg = h(
@@ -131,19 +153,30 @@ export const RuiPieChart: Vue2ComponentOptions<RuiPieChartProps> = {
           'div',
           { class: 'rui-chart__legend rui-chart__legend--pie' },
           geometry.slices.map((slice) =>
-            h('div', { class: 'rui-chart__legend-item' }, [
-              h('span', { class: 'rui-chart__swatch', style: { background: slice.color } }),
-              h('span', { class: 'rui-chart__legend-label' }, [slice.name]),
-              h(
-                'em',
-                { class: 'rui-chart__legend-value' },
-                [
-                  this.showPercent
-                    ? `${formatPercent(slice.percent)} · ${formatCompactNumber(slice.value)}`
-                    : formatCompactNumber(slice.value),
-                ],
-              ),
-            ]),
+            h(
+              'div',
+              {
+                class: 'rui-chart__legend-item',
+                attrs: {
+                  'data-rui-chart-item': slice.name,
+                  'data-rui-chart-value': formatCompactNumber(slice.value),
+                  'data-rui-chart-meta': formatPercent(slice.percent),
+                  'data-rui-chart-label': slice.name,
+                },
+              },
+              [
+                h('span', { class: 'rui-chart__swatch', style: { background: slice.color } }),
+                h('span', { class: 'rui-chart__legend-main' }, [
+                  h('span', { class: 'rui-chart__legend-row' }, [
+                    h('span', { class: 'rui-chart__legend-label' }, [slice.name]),
+                    h('em', { class: 'rui-chart__legend-percent' }, [
+                      this.showPercent ? formatPercent(slice.percent) : '',
+                    ]),
+                  ]),
+                  h('em', { class: 'rui-chart__legend-value' }, [formatCompactNumber(slice.value)]),
+                ]),
+              ],
+            ),
           ),
         )
       : null;

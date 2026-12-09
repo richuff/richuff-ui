@@ -13,8 +13,9 @@ export interface RuiBarChartProps {
 </script>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { buildCartesianGeometry, nextChartId, resolveChartColor, formatCompactNumber } from '../../core/chart.js';
+import { bindChartInteraction } from '../../core/chartInteraction.js';
 
 const props = withDefaults(defineProps<RuiBarChartProps>(), {
   height: 280,
@@ -25,6 +26,17 @@ const props = withDefaults(defineProps<RuiBarChartProps>(), {
 });
 
 const gradientId = nextChartId('rui-bar');
+const rootRef = ref<HTMLElement | null>(null);
+let unbind: (() => void) | null = null;
+
+onMounted(() => {
+  if (rootRef.value) unbind = bindChartInteraction(rootRef.value);
+});
+onUnmounted(() => {
+  unbind?.();
+  unbind = null;
+});
+
 const hasData = computed(() => props.labels.length > 0 && props.series.length > 0);
 const geometry = computed(() =>
   buildCartesianGeometry(props.labels, props.series, {
@@ -42,11 +54,11 @@ const legendEntries = computed(() =>
 </script>
 
 <template>
-  <div class="rui-chart rui-chart--bar">
+  <div ref="rootRef" class="rui-chart rui-chart--bar">
     <div v-if="!hasData" class="rui-chart__empty">暂无图表数据</div>
     <template v-else>
       <div v-if="showLegend" class="rui-chart__legend">
-        <div v-for="entry in legendEntries" :key="entry.label" class="rui-chart__legend-item">
+        <div v-for="entry in legendEntries" :key="entry.label" class="rui-chart__legend-item" :data-rui-chart-item="entry.label">
           <span class="rui-chart__swatch" :style="{ background: entry.color }" />
           <span class="rui-chart__legend-label">{{ entry.label }}</span>
         </div>
@@ -108,7 +120,13 @@ const legendEntries = computed(() =>
             {{ item.label }}
           </text>
 
-          <g v-for="(item, seriesIndex) in geometry.series" :key="item.name" class="rui-chart__series">
+          <g
+            v-for="(item, seriesIndex) in geometry.series"
+            :key="item.name"
+            class="rui-chart__series"
+            :data-rui-chart-item="item.name"
+            :data-rui-chart-label="item.name"
+          >
             <rect
               v-for="(bar, index) in item.bars"
               :key="`${item.name}-${index}`"

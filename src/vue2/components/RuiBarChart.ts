@@ -6,6 +6,7 @@ import {
   resolveChartColor,
 } from '../../core/chart.js';
 import type { ChartSeriesData } from '../../types/index.js';
+import { bindChartInteraction } from '../../core/chartInteraction.js';
 import type { Vue2ComponentOptions, Vue2CreateElement, Vue2VNode } from '../types.js';
 
 export interface RuiBarChartProps extends Record<string, unknown> {
@@ -20,6 +21,7 @@ export interface RuiBarChartProps extends Record<string, unknown> {
 
 export interface RuiBarChartData extends Record<string, unknown> {
   gradientId: string;
+  unbind: (() => void) | null;
 }
 
 export const RuiBarChart: Vue2ComponentOptions<RuiBarChartProps, RuiBarChartData> = {
@@ -34,7 +36,14 @@ export const RuiBarChart: Vue2ComponentOptions<RuiBarChartProps, RuiBarChartData
     ariaLabel: { type: String, default: '柱状图' },
   },
   data() {
-    return { gradientId: nextChartId('rui-bar') };
+    return { gradientId: nextChartId('rui-bar'), unbind: null };
+  },
+  mounted() {
+    if (this.$el) this.unbind = bindChartInteraction(this.$el);
+  },
+  beforeDestroy() {
+    this.unbind?.();
+    this.unbind = null;
   },
   render(h: Vue2CreateElement): Vue2VNode {
     const extraClass = typeof this.$attrs.class === 'string' ? this.$attrs.class : '';
@@ -57,7 +66,7 @@ export const RuiBarChart: Vue2ComponentOptions<RuiBarChartProps, RuiBarChartData
           'div',
           { class: 'rui-chart__legend' },
           this.series.map((item, index) =>
-            h('div', { class: 'rui-chart__legend-item' }, [
+            h('div', { class: 'rui-chart__legend-item', attrs: { 'data-rui-chart-item': item.name } }, [
               h('span', {
                 class: 'rui-chart__swatch',
                 style: { background: resolveChartColor(index, item.color) },
@@ -141,7 +150,13 @@ export const RuiBarChart: Vue2ComponentOptions<RuiBarChartProps, RuiBarChartData
     const seriesNodes = geometry.series.map((item, seriesIndex) =>
       h(
         'g',
-        { attrs: { class: 'rui-chart__series' } },
+        {
+          attrs: {
+            class: 'rui-chart__series',
+            'data-rui-chart-item': item.name,
+            'data-rui-chart-label': item.name,
+          },
+        },
         item.bars.map((bar, index) =>
           h('rect', {
             attrs: {

@@ -1,6 +1,7 @@
-import React, { useId } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { cn } from '../../core/dom.js';
 import { buildCartesianGeometry, resolveChartColor } from '../../core/chart.js';
+import { bindChartInteraction } from '../../core/chartInteraction.js';
 import type { ChartSeriesData } from '../../types/index.js';
 import { CartesianChartSvg, ChartEmpty, ChartLegend } from './chartKit.js';
 
@@ -30,11 +31,18 @@ export function RuiLineChart({
   className = '',
 }: RuiLineChartProps): React.ReactElement {
   const gradientId = `rui-line-${useId().replace(/:/g, '')}`;
+  const rootRef = useRef<HTMLDivElement>(null);
   const rootClass = cn('rui-chart', 'rui-chart--line', className);
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return undefined;
+    return bindChartInteraction(el);
+  }, []);
 
   if (labels.length === 0 || series.length === 0) {
     return (
-      <div className={rootClass}>
+      <div ref={rootRef} className={rootClass}>
         <ChartEmpty />
       </div>
     );
@@ -49,7 +57,7 @@ export function RuiLineChart({
   });
 
   return (
-    <div className={rootClass}>
+    <div ref={rootRef} className={rootClass}>
       {showLegend ? (
         <ChartLegend
           variant="line"

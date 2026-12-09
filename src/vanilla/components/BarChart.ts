@@ -1,5 +1,6 @@
 import type { ChartSeriesData } from '../../types/index.js';
 import { buildCartesianGeometry, nextChartId, resolveChartColor } from '../../core/chart.js';
+import { bindChartInteraction } from '../../core/chartInteraction.js';
 import {
   createChartEmpty,
   createChartLegend,
@@ -63,5 +64,12 @@ export function createBarChart({
   canvas.appendChild(renderCartesianSvg(geometry, labels, 'bar', ariaLabel, showGrid, nextChartId('rui-bar')));
   root.appendChild(canvas);
 
-  return { el: root, destroy: () => root.remove() };
+  const unbind = bindChartInteraction(root);
+  return {
+    el: root,
+    destroy: () => {
+      unbind();
+      root.remove();
+    },
+  };
 }

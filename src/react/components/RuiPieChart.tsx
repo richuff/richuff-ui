@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { cn } from '../../core/dom.js';
 import { buildPieGeometry, formatCompactNumber, formatPercent } from '../../core/chart.js';
+import { bindChartInteraction } from '../../core/chartInteraction.js';
 import type { PieChartDataItem } from '../../types/index.js';
 import { ChartEmpty, ChartLegend, PieChartSvg } from './chartKit.js';
 
@@ -30,10 +31,17 @@ export function RuiPieChart({
   className = '',
 }: RuiPieChartProps): React.ReactElement {
   const rootClass = cn('rui-chart', 'rui-chart--pie', className);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return undefined;
+    return bindChartInteraction(el);
+  }, []);
 
   if (data.length === 0) {
     return (
-      <div className={rootClass}>
+      <div ref={rootRef} className={rootClass}>
         <ChartEmpty />
       </div>
     );
@@ -42,7 +50,7 @@ export function RuiPieChart({
   const geometry = buildPieGeometry(data, { width: height, height, donut, innerRadius });
 
   return (
-    <div className={rootClass}>
+    <div ref={rootRef} className={rootClass}>
       <div className="rui-chart__canvas">
         <PieChartSvg
           geometry={geometry}
@@ -57,9 +65,8 @@ export function RuiPieChart({
           entries={geometry.slices.map((slice) => ({
             label: slice.name,
             color: slice.color,
-            meta: showPercent
-              ? `${formatPercent(slice.percent)} · ${formatCompactNumber(slice.value)}`
-              : formatCompactNumber(slice.value),
+            value: formatCompactNumber(slice.value),
+            percent: showPercent ? formatPercent(slice.percent) : '',
           }))}
         />
       ) : null}

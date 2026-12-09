@@ -1,5 +1,5 @@
 import { cn } from '../../core/dom.js';
-import { formatCompactNumber } from '../../core/chart.js';
+import { formatCompactNumber, formatPercent } from '../../core/chart.js';
 import type { CartesianChartGeometry, PieChartGeometry } from '../../core/chart.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -7,7 +7,8 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 export interface ChartLegendEntry {
   label: string;
   color: string;
-  meta?: string;
+  percent?: string;
+  value?: string;
 }
 
 export function createChartRoot(className: string, variant: 'line' | 'bar' | 'pie'): HTMLDivElement {
@@ -50,22 +51,45 @@ export function createChartLegend(
   for (const entry of entries) {
     const item = document.createElement('div');
     item.className = 'rui-chart__legend-item';
+    item.setAttribute('data-rui-chart-item', entry.label);
+    item.setAttribute('data-rui-chart-label', entry.label);
 
     const swatch = document.createElement('span');
     swatch.className = 'rui-chart__swatch';
     swatch.style.background = entry.color;
     item.appendChild(swatch);
 
-    const label = document.createElement('span');
-    label.className = 'rui-chart__legend-label';
-    label.textContent = entry.label;
-    item.appendChild(label);
+    if (variant === 'pie') {
+      item.setAttribute('data-rui-chart-value', entry.value ?? '');
+      item.setAttribute('data-rui-chart-meta', entry.percent ?? '');
 
-    if (entry.meta) {
-      const meta = document.createElement('em');
-      meta.className = 'rui-chart__legend-value';
-      meta.textContent = entry.meta;
-      item.appendChild(meta);
+      const main = document.createElement('span');
+      main.className = 'rui-chart__legend-main';
+
+      const row = document.createElement('span');
+      row.className = 'rui-chart__legend-row';
+
+      const label = document.createElement('span');
+      label.className = 'rui-chart__legend-label';
+      label.textContent = entry.label;
+      row.appendChild(label);
+
+      const percent = document.createElement('em');
+      percent.className = 'rui-chart__legend-percent';
+      percent.textContent = entry.percent ?? '';
+      row.appendChild(percent);
+      main.appendChild(row);
+
+      const value = document.createElement('em');
+      value.className = 'rui-chart__legend-value';
+      value.textContent = entry.value ?? '';
+      main.appendChild(value);
+      item.appendChild(main);
+    } else {
+      const label = document.createElement('span');
+      label.className = 'rui-chart__legend-label';
+      label.textContent = entry.label;
+      item.appendChild(label);
     }
     legend.appendChild(item);
   }
@@ -151,7 +175,11 @@ export function renderCartesianSvg(
   }
 
   geometry.series.forEach((item, seriesIndex) => {
-    const group = svgNode('g', { class: 'rui-chart__series' });
+    const group = svgNode('g', {
+      class: 'rui-chart__series',
+      'data-rui-chart-item': item.name,
+      'data-rui-chart-label': item.name,
+    });
     if (kind === 'line') {
       if (item.areaPath) {
         group.appendChild(
@@ -218,10 +246,11 @@ export function renderPieSvg(
   if (geometry.innerRadius > 0) {
     svg.appendChild(
       svgNode('circle', {
-        class: 'rui-chart__donut-hole',
+        class: 'rui-chart__track',
         cx: geometry.cx,
         cy: geometry.cy,
-        r: geometry.innerRadius,
+        r: (geometry.radius + geometry.innerRadius) / 2,
+        'stroke-width': geometry.radius - geometry.innerRadius,
       }),
     );
   }
@@ -232,33 +261,40 @@ export function renderPieSvg(
         d: slice.path,
         fill: slice.color,
         'fill-rule': 'evenodd',
-        'data-tooltip': `${slice.name}: ${formatCompactNumber(slice.value)} (${Math.round(slice.percent * 1000) / 10}%)`,
+        stroke: geometry.innerRadius > 0 ? slice.color : '#ffffff',
+        'stroke-width': geometry.innerRadius > 0 ? 0 : 2,
+        'data-rui-chart-item': slice.name,
+        'data-rui-chart-value': formatCompactNumber(slice.value),
+        'data-rui-chart-meta': formatPercent(slice.percent),
+        'data-rui-chart-label': slice.name,
+        'data-tooltip': `${slice.name}: ${formatCompactNumber(slice.value)} (${formatPercent(slice.percent)})`,
       }),
     );
   }
-  if (geometry.innerRadius > 0 && (centerLabel || centerValue)) {
-    if (centerValue) {
-      const value = svgNode('text', {
-        class: 'rui-chart__donut-value',
-        x: geometry.cx,
-        y: centerLabel ? geometry.cy - 2 : geometry.cy,
-        'text-anchor': 'middle',
-        'dominant-baseline': 'middle',
-      });
-      value.textContent = centerValue;
-      svg.appendChild(value);
-    }
-    if (centerLabel) {
-      const label = svgNode('text', {
-        class: 'rui-chart__donut-label',
-        x: geometry.cx,
-        y: centerValue ? geometry.cy + 22 : geometry.cy,
-        'text-anchor': 'middle',
-        'dominant-baseline': 'middle',
-      });
-      label.textContent = centerLabel;
-      svg.appendChild(label);
-    }
+  if (geometry.innerRadius > 0) {
+    const value = svgNode('text', {
+      class: 'rui-chart__donut-value',
+      x: geometry.cx,
+      y: geometry.cy - 8,
+      'text-anchor': 'middle',
+      'dominant-baseline': 'middle',
+      'data-rui-chart-center': 'value',
+      'data-rui-chart-default': centerValue,
+    });
+    value.textContent = centerValue;
+    svg.appendChild(value);
+
+    const label = svgNode('text', {
+      class: 'rui-chart__donut-label',
+      x: geometry.cx,
+      y: geometry.cy + 14,
+      'text-anchor': 'middle',
+      'dominant-baseline': 'middle',
+      'data-rui-chart-center': 'label',
+      'data-rui-chart-default': centerLabel,
+    });
+    label.textContent = centerLabel;
+    svg.appendChild(label);
   }
   return svg;
 }

@@ -8,7 +8,8 @@ import { formatCompactNumber, formatPercent } from '../../core/chart.js';
 export interface ChartLegendEntry {
   label: string;
   color: string;
-  meta?: string;
+  percent?: string;
+  value?: string;
 }
 
 export interface ChartLegendProps {
@@ -19,13 +20,32 @@ export interface ChartLegendProps {
 export function ChartLegend({ entries, variant }: ChartLegendProps): React.ReactElement {
   return (
     <div className={`rui-chart__legend${variant === 'pie' ? ' rui-chart__legend--pie' : ''}`}>
-      {entries.map((entry) => (
-        <div key={entry.label} className="rui-chart__legend-item">
-          <span className="rui-chart__swatch" style={{ background: entry.color }} />
-          <span className="rui-chart__legend-label">{entry.label}</span>
-          {entry.meta ? <em className="rui-chart__legend-value">{entry.meta}</em> : null}
-        </div>
-      ))}
+      {entries.map((entry) =>
+        variant === 'pie' ? (
+          <div
+            key={entry.label}
+            className="rui-chart__legend-item"
+            data-rui-chart-item={entry.label}
+            data-rui-chart-value={entry.value}
+            data-rui-chart-meta={entry.percent}
+            data-rui-chart-label={entry.label}
+          >
+            <span className="rui-chart__swatch" style={{ background: entry.color }} />
+            <span className="rui-chart__legend-main">
+              <span className="rui-chart__legend-row">
+                <span className="rui-chart__legend-label">{entry.label}</span>
+                <em className="rui-chart__legend-percent">{entry.percent}</em>
+              </span>
+              <em className="rui-chart__legend-value">{entry.value}</em>
+            </span>
+          </div>
+        ) : (
+          <div key={entry.label} className="rui-chart__legend-item" data-rui-chart-item={entry.label}>
+            <span className="rui-chart__swatch" style={{ background: entry.color }} />
+            <span className="rui-chart__legend-label">{entry.label}</span>
+          </div>
+        ),
+      )}
     </div>
   );
 }
@@ -107,7 +127,12 @@ export function CartesianChartSvg({
       ))}
 
       {geometry.series.map((item, seriesIndex) => (
-        <g key={item.name} className="rui-chart__series">
+        <g
+          key={item.name}
+          className="rui-chart__series"
+          data-rui-chart-item={item.name}
+          data-rui-chart-label={item.name}
+        >
           {kind === 'line' ? (
             <>
               {item.areaPath ? (
@@ -176,10 +201,11 @@ export function PieChartSvg({
     >
       {geometry.innerRadius > 0 ? (
         <circle
-          className="rui-chart__donut-hole"
+          className="rui-chart__track"
           cx={geometry.cx}
           cy={geometry.cy}
-          r={geometry.innerRadius}
+          r={(geometry.radius + geometry.innerRadius) / 2}
+          strokeWidth={geometry.radius - geometry.innerRadius}
         />
       ) : null}
       {geometry.slices.map((slice) => (
@@ -189,33 +215,39 @@ export function PieChartSvg({
           d={slice.path}
           fill={slice.color}
           fillRule="evenodd"
+          stroke={geometry.innerRadius > 0 ? slice.color : '#ffffff'}
+          strokeWidth={geometry.innerRadius > 0 ? 0 : 2}
+          data-rui-chart-item={slice.name}
+          data-rui-chart-value={formatCompactNumber(slice.value)}
+          data-rui-chart-meta={formatPercent(slice.percent)}
+          data-rui-chart-label={slice.name}
           data-tooltip={`${slice.name}: ${formatCompactNumber(slice.value)} (${formatPercent(slice.percent)})`}
         />
       ))}
-      {geometry.innerRadius > 0 && (centerLabel || centerValue) ? (
+      {geometry.innerRadius > 0 ? (
         <>
-          {centerValue ? (
-            <text
-              className="rui-chart__donut-value"
-              x={geometry.cx}
-              y={centerLabel ? geometry.cy - 2 : geometry.cy}
-              textAnchor="middle"
-              dominantBaseline="middle"
-            >
-              {centerValue}
-            </text>
-          ) : null}
-          {centerLabel ? (
-            <text
-              className="rui-chart__donut-label"
-              x={geometry.cx}
-              y={centerValue ? geometry.cy + 22 : geometry.cy}
-              textAnchor="middle"
-              dominantBaseline="middle"
-            >
-              {centerLabel}
-            </text>
-          ) : null}
+          <text
+            className="rui-chart__donut-value"
+            x={geometry.cx}
+            y={geometry.cy - 8}
+            textAnchor="middle"
+            dominantBaseline="middle"
+            data-rui-chart-center="value"
+            data-rui-chart-default={centerValue}
+          >
+            {centerValue}
+          </text>
+          <text
+            className="rui-chart__donut-label"
+            x={geometry.cx}
+            y={geometry.cy + 14}
+            textAnchor="middle"
+            dominantBaseline="middle"
+            data-rui-chart-center="label"
+            data-rui-chart-default={centerLabel}
+          >
+            {centerLabel}
+          </text>
         </>
       ) : null}
     </svg>

@@ -1,5 +1,6 @@
 import type { PieChartDataItem } from '../../types/index.js';
 import { buildPieGeometry, formatCompactNumber, formatPercent } from '../../core/chart.js';
+import { bindChartInteraction } from '../../core/chartInteraction.js';
 import {
   createChartEmpty,
   createChartLegend,
@@ -59,14 +60,20 @@ export function createPieChart({
         geometry.slices.map((slice) => ({
           label: slice.name,
           color: slice.color,
-          meta: showPercent
-            ? `${formatPercent(slice.percent)} · ${formatCompactNumber(slice.value)}`
-            : formatCompactNumber(slice.value),
+          value: formatCompactNumber(slice.value),
+          percent: showPercent ? formatPercent(slice.percent) : '',
         })),
         'pie',
       ),
     );
   }
 
-  return { el: root, destroy: () => root.remove() };
+  const unbind = bindChartInteraction(root);
+  return {
+    el: root,
+    destroy: () => {
+      unbind();
+      root.remove();
+    },
+  };
 }

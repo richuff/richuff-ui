@@ -6,6 +6,7 @@ import {
   resolveChartColor,
 } from '../../core/chart.js';
 import type { ChartSeriesData } from '../../types/index.js';
+import { bindChartInteraction } from '../../core/chartInteraction.js';
 import type { Vue2ComponentOptions, Vue2CreateElement, Vue2VNode } from '../types.js';
 
 export interface RuiLineChartProps extends Record<string, unknown> {
@@ -22,6 +23,7 @@ export interface RuiLineChartProps extends Record<string, unknown> {
 
 export interface RuiLineChartData extends Record<string, unknown> {
   gradientId: string;
+  unbind: (() => void) | null;
 }
 
 export const RuiLineChart: Vue2ComponentOptions<RuiLineChartProps, RuiLineChartData> = {
@@ -38,7 +40,14 @@ export const RuiLineChart: Vue2ComponentOptions<RuiLineChartProps, RuiLineChartD
     ariaLabel: { type: String, default: '折线图' },
   },
   data() {
-    return { gradientId: nextChartId('rui-line') };
+    return { gradientId: nextChartId('rui-line'), unbind: null };
+  },
+  mounted() {
+    if (this.$el) this.unbind = bindChartInteraction(this.$el);
+  },
+  beforeDestroy() {
+    this.unbind?.();
+    this.unbind = null;
   },
   render(h: Vue2CreateElement): Vue2VNode {
     const extraClass = typeof this.$attrs.class === 'string' ? this.$attrs.class : '';
@@ -63,7 +72,7 @@ export const RuiLineChart: Vue2ComponentOptions<RuiLineChartProps, RuiLineChartD
           'div',
           { class: 'rui-chart__legend' },
           this.series.map((item, index) =>
-            h('div', { class: 'rui-chart__legend-item' }, [
+            h('div', { class: 'rui-chart__legend-item', attrs: { 'data-rui-chart-item': item.name } }, [
               h('span', {
                 class: 'rui-chart__swatch',
                 style: { background: resolveChartColor(index, item.color) },
@@ -182,7 +191,13 @@ export const RuiLineChart: Vue2ComponentOptions<RuiLineChartProps, RuiLineChartD
           }),
         );
       });
-      return h('g', { attrs: { class: 'rui-chart__series' } }, children);
+      return h('g', {
+        attrs: {
+          class: 'rui-chart__series',
+          'data-rui-chart-item': item.name,
+          'data-rui-chart-label': item.name,
+        },
+      }, children);
     });
 
     const svg = h(
