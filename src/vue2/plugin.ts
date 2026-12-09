@@ -13,6 +13,9 @@ import { RuiTag } from './components/RuiTag.js';
 import { RuiAvatar } from './components/RuiAvatar.js';
 import { RuiProgress } from './components/RuiProgress.js';
 import { RuiStatistic } from './components/RuiStatistic.js';
+import { RuiLineChart } from './components/RuiLineChart.js';
+import { RuiBarChart } from './components/RuiBarChart.js';
+import { RuiPieChart } from './components/RuiPieChart.js';
 import { RuiTable } from './components/RuiTable.js';
 import { RuiPagination } from './components/RuiPagination.js';
 import { RuiCollapse } from './components/RuiCollapse.js';
@@ -60,6 +63,9 @@ export const RichuffUIPlugin: Vue2Plugin<RichuffUIPluginOptions> = {
       RuiAvatar,
       RuiProgress,
       RuiStatistic,
+      RuiLineChart,
+      RuiBarChart,
+      RuiPieChart,
       RuiTable,
       RuiPagination,
       RuiCollapse,

@@ -1,0 +1,74 @@
+import React, { useId } from 'react';
+import { cn } from '../../core/dom.js';
+import { buildCartesianGeometry, resolveChartColor } from '../../core/chart.js';
+import type { ChartSeriesData } from '../../types/index.js';
+import { CartesianChartSvg, ChartEmpty, ChartLegend } from './chartKit.js';
+
+export interface RuiLineChartProps {
+  labels: readonly string[];
+  series: readonly ChartSeriesData[];
+  height?: number;
+  smooth?: boolean;
+  area?: boolean;
+  showGrid?: boolean;
+  showLegend?: boolean;
+  yTicks?: number;
+  ariaLabel?: string;
+  className?: string;
+}
+
+export function RuiLineChart({
+  labels,
+  series,
+  height = 280,
+  smooth = true,
+  area = true,
+  showLegend = true,
+  showGrid = true,
+  yTicks = 4,
+  ariaLabel = '折线图',
+  className = '',
+}: RuiLineChartProps): React.ReactElement {
+  const gradientId = `rui-line-${useId().replace(/:/g, '')}`;
+  const rootClass = cn('rui-chart', 'rui-chart--line', className);
+
+  if (labels.length === 0 || series.length === 0) {
+    return (
+      <div className={rootClass}>
+        <ChartEmpty />
+      </div>
+    );
+  }
+
+  const geometry = buildCartesianGeometry(labels, series, {
+    mode: 'line',
+    height,
+    smooth,
+    area,
+    yTicks,
+  });
+
+  return (
+    <div className={rootClass}>
+      {showLegend ? (
+        <ChartLegend
+          variant="line"
+          entries={series.map((item, index) => ({
+            label: item.name,
+            color: resolveChartColor(index, item.color),
+          }))}
+        />
+      ) : null}
+      <div className="rui-chart__canvas">
+        <CartesianChartSvg
+          geometry={geometry}
+          labels={labels}
+          kind="line"
+          showGrid={showGrid}
+          ariaLabel={ariaLabel}
+          gradientId={gradientId}
+        />
+      </div>
+    </div>
+  );
+}

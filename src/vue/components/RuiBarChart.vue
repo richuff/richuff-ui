@@ -1,0 +1,129 @@
+<script lang="ts">
+import type { ChartSeriesData } from '../../types/index.js';
+
+export interface RuiBarChartProps {
+  labels: readonly string[];
+  series: readonly ChartSeriesData[];
+  height?: number;
+  showGrid?: boolean;
+  showLegend?: boolean;
+  yTicks?: number;
+  ariaLabel?: string;
+}
+</script>
+
+<script setup lang="ts">
+import { computed } from 'vue';
+import { buildCartesianGeometry, nextChartId, resolveChartColor, formatCompactNumber } from '../../core/chart.js';
+
+const props = withDefaults(defineProps<RuiBarChartProps>(), {
+  height: 280,
+  showGrid: true,
+  showLegend: true,
+  yTicks: 4,
+  ariaLabel: '柱状图',
+});
+
+const gradientId = nextChartId('rui-bar');
+const hasData = computed(() => props.labels.length > 0 && props.series.length > 0);
+const geometry = computed(() =>
+  buildCartesianGeometry(props.labels, props.series, {
+    mode: 'bar',
+    height: props.height,
+    yTicks: props.yTicks,
+  }),
+);
+const legendEntries = computed(() =>
+  props.series.map((item, index) => ({
+    label: item.name,
+    color: resolveChartColor(index, item.color),
+  })),
+);
+</script>
+
+<template>
+  <div class="rui-chart rui-chart--bar">
+    <div v-if="!hasData" class="rui-chart__empty">暂无图表数据</div>
+    <template v-else>
+      <div v-if="showLegend" class="rui-chart__legend">
+        <div v-for="entry in legendEntries" :key="entry.label" class="rui-chart__legend-item">
+          <span class="rui-chart__swatch" :style="{ background: entry.color }" />
+          <span class="rui-chart__legend-label">{{ entry.label }}</span>
+        </div>
+      </div>
+      <div class="rui-chart__canvas">
+        <svg
+          class="rui-chart__svg"
+          :viewBox="`0 0 ${geometry.width} ${geometry.height}`"
+          role="img"
+          :aria-label="ariaLabel"
+          preserveAspectRatio="xMidYMid meet"
+        >
+          <defs>
+            <linearGradient
+              v-for="(item, seriesIndex) in geometry.series"
+              :id="`${gradientId}-${seriesIndex}`"
+              :key="item.name"
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="1"
+            >
+              <stop offset="0%" :stop-color="item.color" stop-opacity="0.95" />
+              <stop offset="100%" :stop-color="item.color" stop-opacity="0.72" />
+            </linearGradient>
+          </defs>
+
+          <template v-for="tick in geometry.ticks" :key="`grid-${tick.value}`">
+            <line
+              v-if="showGrid || tick.value === 0"
+              :class="tick.value === 0 ? 'rui-chart__axis-line' : 'rui-chart__grid-line'"
+              :x1="geometry.plot.left"
+              :x2="geometry.plot.right"
+              :y1="tick.y"
+              :y2="tick.y"
+            />
+          </template>
+
+          <text
+            v-for="tick in geometry.ticks"
+            :key="`y-${tick.value}`"
+            class="rui-chart__axis-label"
+            :x="geometry.plot.left - 10"
+            :y="tick.y"
+            text-anchor="end"
+            dominant-baseline="middle"
+          >
+            {{ tick.label }}
+          </text>
+
+          <text
+            v-for="item in geometry.xLabels"
+            :key="`x-${item.label}`"
+            class="rui-chart__x-label"
+            :x="item.x"
+            :y="geometry.height - 12"
+            text-anchor="middle"
+          >
+            {{ item.label }}
+          </text>
+
+          <g v-for="(item, seriesIndex) in geometry.series" :key="item.name" class="rui-chart__series">
+            <rect
+              v-for="(bar, index) in item.bars"
+              :key="`${item.name}-${index}`"
+              class="rui-chart__bar"
+              :x="bar.x"
+              :y="bar.y"
+              :width="bar.width"
+              :height="bar.height"
+              :rx="bar.radius"
+              :fill="`url(#${gradientId}-${seriesIndex})`"
+              :data-tooltip="`${item.name} · ${labels[index] ?? ''}: ${formatCompactNumber(bar.value)}`"
+            />
+          </g>
+        </svg>
+      </div>
+    </template>
+  </div>
+</template>

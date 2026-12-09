@@ -7,7 +7,7 @@ export interface ComponentThumbnailProps {
 }
 
 /**
- * Minimalist miniature UI illustration / wireframe preview for all 39 Overview cards.
+ * Minimalist miniature UI illustration / wireframe preview for all 42 Overview cards.
  */
 export function ComponentThumbnail({ id }: ComponentThumbnailProps): React.ReactElement {
   switch (id) {
@@ -343,6 +343,53 @@ export function ComponentThumbnail({ id }: ComponentThumbnailProps): React.React
             <div className="mini-stat-val">148<span>ms</span></div>
             <span className="mini-stat-trend">↓ 18.4%</span>
           </div>
+        </div>
+      );
+
+    case 'line-chart':
+      return (
+        <div className="thumb-stage" style={{ width: '100%', maxWidth: 170 }}>
+          <svg viewBox="0 0 170 72" style={{ width: '100%', height: 'auto', display: 'block' }}>
+            <defs>
+              <linearGradient id="thumb-line-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#4f46e5" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#4f46e5" stopOpacity="0.01" />
+              </linearGradient>
+            </defs>
+            <path d="M8 56 L38 44 L68 48 L98 26 L128 34 L162 14 L162 66 L8 66 Z" fill="url(#thumb-line-fill)" />
+            <path d="M8 56 L38 44 L68 48 L98 26 L128 34 L162 14" fill="none" stroke="#4f46e5" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="98" cy="26" r="3" fill="#ffffff" stroke="#4f46e5" strokeWidth="2" />
+          </svg>
+        </div>
+      );
+
+    case 'bar-chart':
+      return (
+        <div className="thumb-stage" style={{ width: '100%', maxWidth: 170 }}>
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 64, width: '100%', padding: '0 6px' }}>
+            {[46, 64, 52, 34, 24].map((height, index) => (
+              <div key={index} style={{ flex: 1, display: 'flex', alignItems: 'flex-end', gap: 2 }}>
+                <span style={{ flex: 1, height, borderRadius: '4px 4px 2px 2px', background: 'linear-gradient(180deg, #4f46e5 0%, #818cf8 100%)' }} />
+                <span style={{ flex: 1, height: Math.max(12, height * 0.44), borderRadius: '4px 4px 2px 2px', background: 'linear-gradient(180deg, #10b981 0%, #6ee7b7 100%)' }} />
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+
+    case 'pie-chart':
+      return (
+        <div className="thumb-stage">
+          <div
+            style={{
+              width: 62,
+              height: 62,
+              borderRadius: '50%',
+              background: 'conic-gradient(#4f46e5 0 46%, #10b981 46% 74%, #f59e0b 74% 89%, #e11d48 89% 100%)',
+              WebkitMask: 'radial-gradient(circle, transparent 0 17px, #000 17.5px)',
+              mask: 'radial-gradient(circle, transparent 0 17px, #000 17.5px)',
+            }}
+          />
         </div>
       );
 

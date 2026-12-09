@@ -1,0 +1,68 @@
+import React, { useId } from 'react';
+import { cn } from '../../core/dom.js';
+import { buildCartesianGeometry, resolveChartColor } from '../../core/chart.js';
+import type { ChartSeriesData } from '../../types/index.js';
+import { CartesianChartSvg, ChartEmpty, ChartLegend } from './chartKit.js';
+
+export interface RuiBarChartProps {
+  labels: readonly string[];
+  series: readonly ChartSeriesData[];
+  height?: number;
+  showGrid?: boolean;
+  showLegend?: boolean;
+  yTicks?: number;
+  ariaLabel?: string;
+  className?: string;
+}
+
+export function RuiBarChart({
+  labels,
+  series,
+  height = 280,
+  showLegend = true,
+  showGrid = true,
+  yTicks = 4,
+  ariaLabel = '柱状图',
+  className = '',
+}: RuiBarChartProps): React.ReactElement {
+  const gradientId = `rui-bar-${useId().replace(/:/g, '')}`;
+  const rootClass = cn('rui-chart', 'rui-chart--bar', className);
+
+  if (labels.length === 0 || series.length === 0) {
+    return (
+      <div className={rootClass}>
+        <ChartEmpty />
+      </div>
+    );
+  }
+
+  const geometry = buildCartesianGeometry(labels, series, {
+    mode: 'bar',
+    height,
+    yTicks,
+  });
+
+  return (
+    <div className={rootClass}>
+      {showLegend ? (
+        <ChartLegend
+          variant="bar"
+          entries={series.map((item, index) => ({
+            label: item.name,
+            color: resolveChartColor(index, item.color),
+          }))}
+        />
+      ) : null}
+      <div className="rui-chart__canvas">
+        <CartesianChartSvg
+          geometry={geometry}
+          labels={labels}
+          kind="bar"
+          showGrid={showGrid}
+          ariaLabel={ariaLabel}
+          gradientId={gradientId}
+        />
+      </div>
+    </div>
+  );
+}

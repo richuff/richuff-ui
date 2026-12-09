@@ -18,8 +18,11 @@ import {
   RuiInput,
   RuiInputNumber,
   RuiLink,
+  RuiLineChart,
   RuiModal,
   RuiPagination,
+  RuiPieChart,
+  RuiBarChart,
   RuiPopconfirm,
   RuiProgress,
   RuiRadioGroup,
@@ -40,9 +43,11 @@ import {
   RuiUpload,
   useToast,
   type BreadcrumbItemData,
+  type ChartSeriesData,
   type CollapseItemData,
   type DescriptionItemData,
   type DropdownItemData,
+  type PieChartDataItem,
   type RadioOptionItem,
   type SelectOptionItem,
   type StepItemData,
@@ -140,6 +145,27 @@ const DEMO_TABS: readonly TabItem[] = [
   { value: 'all', label: '全部状态', icon: 'layout-grid' },
   { value: 'healthy', label: '仅健康', icon: 'shield-check' },
   { value: 'degraded', label: '已熔断', icon: 'shield-alert' },
+];
+
+const CHART_LABELS: readonly string[] = ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'];
+
+const LINE_SERIES: readonly ChartSeriesData[] = [
+  { name: 'Gemini 3.5 Flash', values: [118, 96, 84, 132, 148, 124, 108] },
+  { name: 'DeepSeek V4', values: [186, 172, 154, 208, 228, 196, 174] },
+];
+
+const BAR_LABELS: readonly string[] = ['华北', '华东', '华南', '西南', '西北'];
+
+const BAR_SERIES: readonly ChartSeriesData[] = [
+  { name: '主模型调用', values: [820, 1240, 960, 540, 380] },
+  { name: '备选兜底', values: [260, 410, 330, 180, 120] },
+];
+
+const PIE_DATA: readonly PieChartDataItem[] = [
+  { name: 'Gemini', value: 5600 },
+  { name: 'DeepSeek', value: 3800 },
+  { name: 'Qwen', value: 2100 },
+  { name: '其他', value: 1300 },
 ];
 
 export function ComponentPlayground({
@@ -482,6 +508,33 @@ export function ComponentPlayground({
             <RuiStatistic label="平均响应延迟" value={148} suffix="ms" trend="↓ 18.4% 较昨日" trendDirection="up" />
             <RuiStatistic label="缓存命中率" value="91.6" suffix="%" trend="↑ +4.2%" trendDirection="up" />
             <RuiStatistic label="熔断触发次数" value={2} suffix="次" trend="近 24 小时" trendDirection="neutral" />
+          </div>
+        );
+
+      case 'line-chart':
+        return (
+          <div className="play-stack">
+            <RuiLineChart labels={CHART_LABELS} series={LINE_SERIES} height={260} />
+          </div>
+        );
+
+      case 'bar-chart':
+        return (
+          <div className="play-stack">
+            <RuiBarChart labels={BAR_LABELS} series={BAR_SERIES} height={260} />
+          </div>
+        );
+
+      case 'pie-chart':
+        return (
+          <div className="play-stack">
+            <RuiPieChart
+              data={PIE_DATA}
+              height={260}
+              donut
+              centerLabel="总调用量"
+              centerValue="12.8k"
+            />
           </div>
         );
 

@@ -13,6 +13,9 @@ import RuiTag from './components/RuiTag.vue';
 import RuiAvatar from './components/RuiAvatar.vue';
 import RuiProgress from './components/RuiProgress.vue';
 import RuiStatistic from './components/RuiStatistic.vue';
+import RuiLineChart from './components/RuiLineChart.vue';
+import RuiBarChart from './components/RuiBarChart.vue';
+import RuiPieChart from './components/RuiPieChart.vue';
 import RuiTable from './components/RuiTable.vue';
 import RuiPagination from './components/RuiPagination.vue';
 import RuiCollapse from './components/RuiCollapse.vue';
@@ -60,6 +63,9 @@ export const RichuffUIPlugin: Plugin<[RichuffUIPluginOptions?]> = {
       RuiAvatar,
       RuiProgress,
       RuiStatistic,
+      RuiLineChart,
+      RuiBarChart,
+      RuiPieChart,
       RuiTable,
       RuiPagination,
       RuiCollapse,

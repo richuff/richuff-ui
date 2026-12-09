@@ -97,6 +97,20 @@ export interface DropdownItemData {
   divided?: boolean;
 }
 
+export interface ChartSeriesData {
+  name: string;
+  values: readonly number[];
+  color?: string;
+}
+
+export interface PieChartDataItem {
+  name: string;
+  value: number;
+  color?: string;
+}
+
+export type ChartValueFormatter = (value: number) => string;
+
 export interface PopperPosition {
   top: number;
   left: number;

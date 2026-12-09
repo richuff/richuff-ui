@@ -14,6 +14,7 @@ for (const selector of [
   '.rui-switch', '.rui-tabs', '.rui-checkbox', '.rui-radio', '.rui-slider', '.rui-rate',
   '.rui-table', '.rui-pagination', '.rui-collapse', '.rui-timeline', '.rui-drawer',
   '.rui-alert', '.rui-popconfirm', '.rui-result', '.rui-dropdown-menu',
+  '.rui-chart', '.rui-chart__line', '.rui-chart__bar', '.rui-chart__slice',
 ]) {
   assert.ok(css.includes(selector), `Missing CSS rule for ${selector}`);
 }
@@ -34,7 +35,7 @@ for (const file of [...collectSourceFiles(path.join(pkgRoot, 'src')), ...collect
   assert.ok(!/:\s*any\b|\bas\s+any\b/.test(content), `Found forbidden 'any' in ${file}`);
 }
 
-// 3. Verify all 38 Vue 3 SFC (.vue) component files exist
+// 3. Verify all Vue 3 SFC (.vue) component files exist
 const componentNames = [
   'RuiIcon', 'RuiButton', 'RuiLink', 'RuiDivider', 'RuiSpace',
   'RuiCard', 'RuiBadge', 'RuiStatusDot', 'RuiTag', 'RuiAvatar',
@@ -43,7 +44,7 @@ const componentNames = [
   'RuiCheckbox', 'RuiRadioGroup', 'RuiSwitch', 'RuiSelect', 'RuiSlider',
   'RuiRate', 'RuiDatePicker', 'RuiUpload', 'RuiTabs', 'RuiBreadcrumb',
   'RuiSteps', 'RuiDropdown', 'RuiAlert', 'RuiModal', 'RuiDrawer',
-  'RuiPopconfirm', 'RuiResult', 'RuiSkeleton',
+  'RuiPopconfirm', 'RuiResult', 'RuiSkeleton', 'RuiLineChart', 'RuiBarChart', 'RuiPieChart',
 ];
 
 for (const name of componentNames) {
@@ -64,7 +65,7 @@ const vanillaFns = [
   'createRadioGroup', 'createSwitch', 'createSelect', 'createSlider', 'createRate',
   'createDatePicker', 'createUpload', 'createTabs', 'createBreadcrumb', 'createSteps',
   'createDropdown', 'createAlert', 'createModal', 'createDrawer', 'createPopconfirm',
-  'createResult', 'createSkeleton', 'initTooltip', 'toast',
+  'createResult', 'createSkeleton', 'createLineChart', 'createBarChart', 'createPieChart', 'initTooltip', 'toast',
 ];
 
 for (const fn of vanillaFns) {
@@ -85,4 +86,4 @@ assert.ok(fs.existsSync(path.join(pkgRoot, 'dist/react/index.d.ts')), 'Missing d
 assert.ok(fs.existsSync(path.join(pkgRoot, 'dist/vue2/index.d.ts')), 'Missing dist/vue2/index.d.ts');
 assert.ok(fs.existsSync(path.join(pkgRoot, 'dist/vanilla/index.d.ts')), 'Missing dist/vanilla/index.d.ts');
 
-console.log(`RICHUFF_UI_FULL_39_COMPONENTS_OK (${componentNames.length} UI components + Toast/Tooltip)`);
+console.log(`RICHUFF_UI_FULL_42_COMPONENTS_OK (${componentNames.length} UI components + Toast/Tooltip)`);

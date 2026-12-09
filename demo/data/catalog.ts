@@ -24,6 +24,9 @@ export type ComponentId =
   | 'progress'
   | 'skeleton'
   | 'statistic'
+  | 'line-chart'
+  | 'bar-chart'
+  | 'pie-chart'
   | 'table'
   | 'tag'
   | 'timeline'
@@ -654,6 +657,78 @@ export const COMPONENT_CATALOG: readonly ComponentDocItem[] = [
       `<RuiStatistic label="平均响应延迟" :value="148" suffix="ms" trend="↓ 18.4%" trend-direction="up" />`,
       `<RuiStatistic label="平均响应延迟" :value="148" suffix="ms" />`,
       `document.body.appendChild(createStatistic({ label: '平均响应延迟', value: 148, suffix: 'ms' }).el);`,
+    ),
+  },
+  {
+    id: 'line-chart',
+    category: 'data',
+    name: 'LineChart',
+    zhName: '折线图',
+    summary: '轻量 SVG 折线面积图，默认采用品牌靛蓝同色系渐变、极细网格与浅色图例，支持多序列、平滑曲线与悬停高亮。',
+    keywords: ['line', 'chart', 'area', 'trend', '折线图', '趋势图', '面积图'],
+    props: [
+      { name: 'labels', description: 'X 轴分类标签', type: 'readonly string[]', defaultValue: '[]' },
+      { name: 'series', description: '数据序列（名称 / 数值 / 可选颜色）', type: 'readonly ChartSeriesData[]', defaultValue: '[]' },
+      { name: 'height', description: '图表高度（SVG 视口高度）', type: 'number', defaultValue: '280' },
+      { name: 'smooth', description: '是否使用平滑贝塞尔曲线', type: 'boolean', defaultValue: 'true' },
+      { name: 'area', description: '是否绘制渐变面积', type: 'boolean', defaultValue: 'true' },
+      { name: 'showGrid', description: '是否显示水平网格线', type: 'boolean', defaultValue: 'true' },
+      { name: 'showLegend', description: '是否显示顶部图例', type: 'boolean', defaultValue: 'true' },
+    ],
+    snippets: quickSnippets(
+      'RuiLineChart',
+      'createLineChart',
+      `<RuiLineChart labels={labels} series={series} height={260} />`,
+      `<RuiLineChart :labels="labels" :series="series" :height="260" />`,
+      `<RuiLineChart :labels="labels" :series="series" :height="260" />`,
+      `const chart = createLineChart({ labels, series, height: 260 });\ndocument.body.appendChild(chart.el);`,
+    ),
+  },
+  {
+    id: 'bar-chart',
+    category: 'data',
+    name: 'BarChart',
+    zhName: '柱状图',
+    summary: '分组柱状图，圆角柱体搭配柔和竖向渐变，自动计算优雅刻度，适合对比多模型、多区域的数据量级。',
+    keywords: ['bar', 'chart', 'column', '柱状图', '条形图'],
+    props: [
+      { name: 'labels', description: 'X 轴分类标签', type: 'readonly string[]', defaultValue: '[]' },
+      { name: 'series', description: '数据序列（名称 / 数值 / 可选颜色）', type: 'readonly ChartSeriesData[]', defaultValue: '[]' },
+      { name: 'height', description: '图表高度（SVG 视口高度）', type: 'number', defaultValue: '280' },
+      { name: 'showGrid', description: '是否显示水平网格线', type: 'boolean', defaultValue: 'true' },
+      { name: 'showLegend', description: '是否显示顶部图例', type: 'boolean', defaultValue: 'true' },
+    ],
+    snippets: quickSnippets(
+      'RuiBarChart',
+      'createBarChart',
+      `<RuiBarChart labels={labels} series={series} height={260} />`,
+      `<RuiBarChart :labels="labels" :series="series" :height="260" />`,
+      `<RuiBarChart :labels="labels" :series="series" :height="260" />`,
+      `const chart = createBarChart({ labels, series, height: 260 });\ndocument.body.appendChild(chart.el);`,
+    ),
+  },
+  {
+    id: 'pie-chart',
+    category: 'data',
+    name: 'PieChart',
+    zhName: '饼图',
+    summary: '环形饼图，支持中心指标文案、切片留白与百分比图例，默认配色与整体品牌色板保持一致。',
+    keywords: ['pie', 'donut', 'chart', '饼图', '环形图', '占比'],
+    props: [
+      { name: 'data', description: '切片数据（名称 / 数值 / 可选颜色）', type: 'readonly PieChartDataItem[]', defaultValue: '[]' },
+      { name: 'height', description: '图表高度（SVG 视口高度）', type: 'number', defaultValue: '280' },
+      { name: 'donut', description: '是否渲染为环形图', type: 'boolean', defaultValue: 'false' },
+      { name: 'innerRadius', description: '环形内径比例（0.1 - 0.92）', type: 'number', defaultValue: '0.62' },
+      { name: 'showPercent', description: '图例中是否显示百分比', type: 'boolean', defaultValue: 'true' },
+      { name: 'centerLabel / centerValue', description: '环形图中心标题与数值', type: 'string', defaultValue: "''" },
+    ],
+    snippets: quickSnippets(
+      'RuiPieChart',
+      'createPieChart',
+      `<RuiPieChart data={data} donut centerLabel="总调用量" centerValue="12.8k" />`,
+      `<RuiPieChart :data="data" donut center-label="总调用量" center-value="12.8k" />`,
+      `<RuiPieChart :data="data" :donut="true" center-label="总调用量" center-value="12.8k" />`,
+      `const chart = createPieChart({ data, donut: true, centerLabel: '总调用量', centerValue: '12.8k' });\ndocument.body.appendChild(chart.el);`,
     ),
   },
   {

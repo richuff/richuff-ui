@@ -1,0 +1,67 @@
+import type { ChartSeriesData } from '../../types/index.js';
+import { buildCartesianGeometry, nextChartId, resolveChartColor } from '../../core/chart.js';
+import {
+  createChartEmpty,
+  createChartLegend,
+  createChartRoot,
+  renderCartesianSvg,
+} from './chartShared.js';
+
+export interface CreateBarChartOptions {
+  labels: readonly string[];
+  series: readonly ChartSeriesData[];
+  height?: number;
+  showGrid?: boolean;
+  showLegend?: boolean;
+  yTicks?: number;
+  ariaLabel?: string;
+  className?: string;
+}
+
+export interface BarChartInstance {
+  el: HTMLDivElement;
+  destroy: () => void;
+}
+
+export function createBarChart({
+  labels,
+  series,
+  height = 280,
+  showLegend = true,
+  showGrid = true,
+  yTicks = 4,
+  ariaLabel = '柱状图',
+  className = '',
+}: CreateBarChartOptions): BarChartInstance {
+  const root = createChartRoot(className, 'bar');
+
+  if (labels.length === 0 || series.length === 0) {
+    root.appendChild(createChartEmpty());
+    return { el: root, destroy: () => root.remove() };
+  }
+
+  if (showLegend) {
+    root.appendChild(
+      createChartLegend(
+        series.map((item, index) => ({
+          label: item.name,
+          color: resolveChartColor(index, item.color),
+        })),
+        'bar',
+      ),
+    );
+  }
+
+  const geometry = buildCartesianGeometry(labels, series, {
+    mode: 'bar',
+    height,
+    yTicks,
+  });
+
+  const canvas = document.createElement('div');
+  canvas.className = 'rui-chart__canvas';
+  canvas.appendChild(renderCartesianSvg(geometry, labels, 'bar', ariaLabel, showGrid, nextChartId('rui-bar')));
+  root.appendChild(canvas);
+
+  return { el: root, destroy: () => root.remove() };
+}

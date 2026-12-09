@@ -11,6 +11,9 @@ export { createTag, type CreateTagOptions, type TagInstance } from './components
 export { createAvatar, type AvatarInstance, type CreateAvatarOptions } from './components/Avatar.js';
 export { createProgress, type CreateProgressOptions, type ProgressInstance } from './components/Progress.js';
 export { createStatistic, type CreateStatisticOptions, type StatisticInstance } from './components/Statistic.js';
+export { createLineChart, type CreateLineChartOptions, type LineChartInstance } from './components/LineChart.js';
+export { createBarChart, type CreateBarChartOptions, type BarChartInstance } from './components/BarChart.js';
+export { createPieChart, type CreatePieChartOptions, type PieChartInstance } from './components/PieChart.js';
 export { createTable, type CreateTableOptions, type TableInstance } from './components/Table.js';
 export { createPagination, type CreatePaginationOptions, type PaginationInstance } from './components/Pagination.js';
 export { createCollapse, type CollapseInstance, type CreateCollapseOptions } from './components/Collapse.js';
