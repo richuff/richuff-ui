@@ -75,7 +75,7 @@ function onChange(e: Event): void {
       :title="passwordVisible ? '隐藏密码' : '显示密码'"
       @click="passwordVisible = !passwordVisible"
     >
-      <RuiIcon name="star" :size="14" />
+      <RuiIcon name="sparkles" :size="14" />
     </button>
   </div>
   <input

@@ -303,7 +303,7 @@
 }
 
 .rui-input__toggle.is-visible {
-  color: #f59e0b;
+  color: var(--rui-brand-primary);
 }
 
 .rui-input__toggle.is-visible .rui-icon {

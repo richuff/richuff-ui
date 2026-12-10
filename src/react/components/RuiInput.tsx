@@ -82,7 +82,7 @@ export function RuiInput({
         title={passwordVisible ? '隐藏密码' : '显示密码'}
         onClick={() => setPasswordVisible((prev) => !prev)}
       >
-        <RuiIcon name="star" size={14} />
+        <RuiIcon name="sparkles" size={14} />
       </button>
     </div>
   );

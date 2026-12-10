@@ -83,7 +83,7 @@ export const RuiInput: Vue2ComponentOptions<RuiInputProps, RuiInputState> = {
           },
         },
       },
-      [h(RuiIcon, { props: { name: 'star', size: 14 } })],
+      [h(RuiIcon, { props: { name: 'sparkles', size: 14 } })],
     );
 
     return h('div', { class: cn('rui-input-wrap', extraClass) }, [inputEl, toggleBtn]);
