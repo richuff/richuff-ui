@@ -73,6 +73,7 @@ function onChange(e: Event): void {
       :disabled="disabled"
       :aria-label="passwordVisible ? '隐藏密码' : '显示密码'"
       :title="passwordVisible ? '隐藏密码' : '显示密码'"
+      @mousedown.prevent
       @click="passwordVisible = !passwordVisible"
     >
       <RuiIcon name="sparkles" :size="14" />

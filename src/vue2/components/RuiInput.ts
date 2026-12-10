@@ -78,6 +78,9 @@ export const RuiInput: Vue2ComponentOptions<RuiInputProps, RuiInputState> = {
           title: this.passwordVisible ? '隐藏密码' : '显示密码',
         },
         on: {
+          mousedown: (e: Event) => {
+            e.preventDefault();
+          },
           click: () => {
             this.passwordVisible = !this.passwordVisible;
           },

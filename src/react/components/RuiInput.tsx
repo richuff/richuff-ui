@@ -80,6 +80,7 @@ export function RuiInput({
         className={cn('rui-input__toggle', passwordVisible ? 'is-visible' : '')}
         aria-label={passwordVisible ? '隐藏密码' : '显示密码'}
         title={passwordVisible ? '隐藏密码' : '显示密码'}
+        onMouseDown={(e) => e.preventDefault()}
         onClick={() => setPasswordVisible((prev) => !prev)}
       >
         <RuiIcon name="sparkles" size={14} />

@@ -280,8 +280,9 @@
 .rui-input__toggle {
   position: absolute;
   right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
+  top: 0;
+  bottom: 0;
+  margin-block: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -294,12 +295,17 @@
   cursor: pointer;
   padding: 0;
   transition: color var(--rui-dur-micro) var(--rui-ease),
-              background-color var(--rui-dur-micro) var(--rui-ease);
+              background-color var(--rui-dur-micro) var(--rui-ease),
+              transform var(--rui-dur-micro) var(--rui-ease);
 }
 
 .rui-input__toggle:hover:not(:disabled) {
   color: var(--rui-brand-primary);
   background: rgba(79, 70, 229, 0.08);
+}
+
+.rui-input__toggle:not(:disabled):active {
+  transform: scale(0.94);
 }
 
 .rui-input__toggle.is-visible {
