@@ -6,23 +6,33 @@ export interface RuiInputProps {
   textarea?: boolean;
   rows?: number;
   type?: string;
+  showPassword?: boolean;
 }
 </script>
 
 <script setup lang="ts">
-withDefaults(defineProps<RuiInputProps>(), {
+import { computed, ref } from 'vue';
+import RuiIcon from './RuiIcon.vue';
+
+const props = withDefaults(defineProps<RuiInputProps>(), {
   modelValue: '',
   placeholder: '',
   disabled: false,
   textarea: false,
   rows: 3,
   type: 'text',
+  showPassword: false,
 });
 
 const emit = defineEmits<{
   'update:modelValue': [value: string];
   change: [value: string];
 }>();
+
+const passwordVisible = ref(false);
+const resolvedType = computed(() =>
+  props.showPassword ? (passwordVisible.value ? 'text' : 'password') : props.type,
+);
 
 function onInput(e: Event): void {
   const target = e.target as HTMLInputElement | HTMLTextAreaElement;
@@ -46,10 +56,32 @@ function onChange(e: Event): void {
     @input="onInput"
     @change="onChange"
   />
+  <div v-else-if="showPassword" class="rui-input-wrap">
+    <input
+      class="rui-input rui-input--has-toggle"
+      :type="resolvedType"
+      :value="String(modelValue)"
+      :placeholder="placeholder"
+      :disabled="disabled"
+      @input="onInput"
+      @change="onChange"
+    />
+    <button
+      type="button"
+      class="rui-input__toggle"
+      :class="{ 'is-visible': passwordVisible }"
+      :disabled="disabled"
+      :aria-label="passwordVisible ? '隐藏密码' : '显示密码'"
+      :title="passwordVisible ? '隐藏密码' : '显示密码'"
+      @click="passwordVisible = !passwordVisible"
+    >
+      <RuiIcon name="star" :size="14" />
+    </button>
+  </div>
   <input
     v-else
     class="rui-input"
-    :type="type"
+    :type="resolvedType"
     :value="String(modelValue)"
     :placeholder="placeholder"
     :disabled="disabled"

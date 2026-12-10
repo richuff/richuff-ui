@@ -266,6 +266,55 @@
   cursor: not-allowed;
 }
 
+.rui-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.rui-input--has-toggle {
+  padding-right: 36px;
+}
+
+.rui-input__toggle {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--rui-text-muted);
+  cursor: pointer;
+  padding: 0;
+  transition: color var(--rui-dur-micro) var(--rui-ease),
+              background-color var(--rui-dur-micro) var(--rui-ease);
+}
+
+.rui-input__toggle:hover:not(:disabled) {
+  color: var(--rui-brand-primary);
+  background: rgba(79, 70, 229, 0.08);
+}
+
+.rui-input__toggle.is-visible {
+  color: #f59e0b;
+}
+
+.rui-input__toggle.is-visible .rui-icon {
+  fill: currentColor;
+}
+
+.rui-input__toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 /* Switch */
 .rui-switch {
   position: relative;

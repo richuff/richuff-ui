@@ -1,5 +1,6 @@
 import { cn } from '../../core/dom.js';
 import type { Vue2ComponentOptions, Vue2CreateElement, Vue2VNode } from '../types.js';
+import { RuiIcon } from './RuiIcon.js';
 
 export interface RuiInputProps extends Record<string, unknown> {
   value: string | number;
@@ -8,9 +9,14 @@ export interface RuiInputProps extends Record<string, unknown> {
   textarea: boolean;
   rows: number;
   type: string;
+  showPassword: boolean;
 }
 
-export const RuiInput: Vue2ComponentOptions<RuiInputProps> = {
+type RuiInputState = {
+  passwordVisible: boolean;
+};
+
+export const RuiInput: Vue2ComponentOptions<RuiInputProps, RuiInputState> = {
   name: 'RuiInput',
   props: {
     value: { type: [String, Number], default: '' },
@@ -19,13 +25,25 @@ export const RuiInput: Vue2ComponentOptions<RuiInputProps> = {
     textarea: { type: Boolean, default: false },
     rows: { type: Number, default: 3 },
     type: { type: String, default: 'text' },
+    showPassword: { type: Boolean, default: false },
+  },
+  data() {
+    return { passwordVisible: false };
   },
   render(h: Vue2CreateElement): Vue2VNode {
     const extraClass = typeof this.$attrs.class === 'string' ? this.$attrs.class : '';
-    return h(this.textarea ? 'textarea' : 'input', {
-      class: cn(this.textarea ? 'rui-textarea' : 'rui-input', extraClass),
+    const resolvedType = this.showPassword
+      ? (this.passwordVisible ? 'text' : 'password')
+      : this.type;
+
+    const inputEl = h(this.textarea ? 'textarea' : 'input', {
+      class: cn(
+        this.textarea ? 'rui-textarea' : 'rui-input',
+        !this.textarea && this.showPassword ? 'rui-input--has-toggle' : '',
+        !this.textarea && this.showPassword ? '' : extraClass,
+      ),
       attrs: {
-        type: this.textarea ? undefined : this.type,
+        type: this.textarea ? undefined : resolvedType,
         rows: this.textarea ? this.rows : undefined,
         placeholder: this.placeholder,
         disabled: this.disabled,
@@ -44,5 +62,30 @@ export const RuiInput: Vue2ComponentOptions<RuiInputProps> = {
         },
       },
     });
+
+    if (this.textarea || !this.showPassword) {
+      return inputEl;
+    }
+
+    const toggleBtn = h(
+      'button',
+      {
+        class: cn('rui-input__toggle', this.passwordVisible ? 'is-visible' : ''),
+        attrs: {
+          type: 'button',
+          disabled: this.disabled,
+          'aria-label': this.passwordVisible ? '隐藏密码' : '显示密码',
+          title: this.passwordVisible ? '隐藏密码' : '显示密码',
+        },
+        on: {
+          click: () => {
+            this.passwordVisible = !this.passwordVisible;
+          },
+        },
+      },
+      [h(RuiIcon, { props: { name: 'star', size: 14 } })],
+    );
+
+    return h('div', { class: cn('rui-input-wrap', extraClass) }, [inputEl, toggleBtn]);
   },
 };
