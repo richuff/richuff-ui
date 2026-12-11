@@ -1,5 +1,6 @@
 import { cn } from '../../core/dom.js';
-import type { TableColumnItem, TableRowData } from '../../types/index.js';
+import { cycleSortState, isColumnSortable, sortTableRows } from '../../core/tableSort.js';
+import type { TableColumnItem, TableRowData, TableSortState } from '../../types/index.js';
 import type { Vue2ComponentOptions, Vue2CreateElement, Vue2VNode } from '../types.js';
 
 export interface RuiTableProps extends Record<string, unknown> {
@@ -7,43 +8,126 @@ export interface RuiTableProps extends Record<string, unknown> {
   data: readonly TableRowData[];
   striped: boolean;
   emptyText: string;
+  defaultSort: TableSortState | null;
+  sortState?: TableSortState | null;
 }
 
-export const RuiTable: Vue2ComponentOptions<RuiTableProps> = {
+interface RuiTableData extends Record<string, unknown> {
+  innerSort: TableSortState;
+}
+
+export const RuiTable: Vue2ComponentOptions<RuiTableProps, RuiTableData> = {
   name: 'RuiTable',
   props: {
     columns: { type: Array, default: () => [] },
     data: { type: Array, default: () => [] },
     striped: { type: Boolean, default: false },
     emptyText: { type: String, default: '暂无数据' },
+    defaultSort: { type: Object, default: null },
+    sortState: { type: Object, default: undefined },
+  },
+  data(): RuiTableData {
+    return { innerSort: { key: '', dir: '' } };
+  },
+  mounted(): void {
+    if (this.defaultSort) this.innerSort = this.defaultSort;
   },
   render(h: Vue2CreateElement): Vue2VNode {
     const extraClass = typeof this.$attrs.class === 'string' ? this.$attrs.class : '';
+    const activeSort: TableSortState =
+      this.sortState !== undefined
+        ? (this.sortState ?? { key: '', dir: '' })
+        : this.innerSort;
+    const sortedData = sortTableRows(this.data, this.columns, activeSort);
+    const onSort = (key: string) => {
+      const next = cycleSortState(activeSort, key);
+      this.$emit('sort-change', next);
+      if (this.sortState === undefined) {
+        this.innerSort = next;
+      }
+    };
+
     return h('div', { class: cn('rui-table-wrap', extraClass) }, [
       h('table', { class: cn('rui-table', this.striped ? 'rui-table--striped' : '') }, [
         h('thead', {}, [
           h(
             'tr',
             {},
-            this.columns.map((col) =>
-              h(
+            this.columns.map((col) => {
+              const canSort = isColumnSortable(col);
+              const active = Boolean(canSort && activeSort.key === col.key && activeSort.dir);
+              const dir = active ? activeSort.dir : '';
+              return h(
                 'th',
                 {
                   key: col.key,
+                  class:
+                    cn(
+                      col.align === 'right' ? 'is-num' : '',
+                      col.align === 'center' ? 'is-center' : '',
+                      canSort ? 'is-sortable' : '',
+                      active ? 'is-sorted' : '',
+                    ) || undefined,
+                  attrs: active ? { 'aria-sort': dir === 'asc' ? 'ascending' : 'descending' } : undefined,
                   style: {
                     ...(col.width ? { width: col.width } : {}),
                     textAlign: col.align ?? 'left',
                   },
                 },
-                [col.title],
-              ),
-            ),
+                canSort
+                  ? [
+                      h(
+                        'button',
+                        {
+                          class: 'th-btn',
+                          attrs: {
+                            type: 'button',
+                            title: dir === '' ? '点击按此列升序' : dir === 'asc' ? '点击改为降序' : '点击恢复默认顺序',
+                          },
+                          on: { click: () => onSort(col.key) },
+                        },
+                        [
+                          h('span', { class: 'th-label' }, [col.title]),
+                          h(
+                            'i',
+                            {
+                              class: cn('th-sort', dir ? `is-${dir}` : ''),
+                              attrs: { 'aria-hidden': 'true' },
+                            },
+                            [
+                              h(
+                                'svg',
+                                {
+                                  attrs: {
+                                    viewBox: '0 0 10 14',
+                                    width: '7',
+                                    height: '10',
+                                    fill: 'none',
+                                    stroke: 'currentColor',
+                                    'stroke-width': '1.6',
+                                    'stroke-linecap': 'round',
+                                    'stroke-linejoin': 'round',
+                                  },
+                                },
+                                [
+                                  h('path', { class: 'th-sort__up', attrs: { d: 'M2 5.5 5 2.5l3 3' } }),
+                                  h('path', { class: 'th-sort__down', attrs: { d: 'M2 8.5 5 11.5l3-3' } }),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ]
+                  : [h('span', { class: 'th-label' }, [col.title])],
+              );
+            }),
           ),
         ]),
         h(
           'tbody',
           {},
-          this.data.length === 0
+          sortedData.length === 0
             ? [
                 h('tr', {}, [
                   h(
@@ -56,7 +140,7 @@ export const RuiTable: Vue2ComponentOptions<RuiTableProps> = {
                   ),
                 ]),
               ]
-            : this.data.map((row, rIdx) =>
+            : sortedData.map((row, rIdx) =>
                 h(
                   'tr',
                   { key: rIdx },

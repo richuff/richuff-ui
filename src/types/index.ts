@@ -47,14 +47,24 @@ export interface UploadFileItem {
   type: string;
 }
 
+export type TableSortDirection = 'asc' | 'desc';
+
+export interface TableSortState {
+  key: string;
+  dir: TableSortDirection | '';
+}
+
+export type TableRowData = Readonly<Record<string, string | number | boolean | null | undefined>>;
+
 export interface TableColumnItem {
   key: string;
   title: string;
   width?: string;
   align?: 'left' | 'center' | 'right';
+  sortable?: boolean;
+  sortBy?: string | readonly string[];
+  sortValue?: (row: TableRowData, index: number) => string | number | boolean | null | undefined;
 }
-
-export type TableRowData = Readonly<Record<string, string | number | boolean | null | undefined>>;
 
 export interface CollapseItemData {
   key: string;
