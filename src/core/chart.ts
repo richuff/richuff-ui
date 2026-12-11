@@ -158,22 +158,79 @@ function straightPath(points: readonly CartesianPoint[]): string {
 }
 
 function smoothPath(points: readonly CartesianPoint[]): string {
-  if (points.length === 0) return '';
+  const n = points.length;
+  if (n === 0) return '';
   const first = points[0];
   if (!first) return '';
-  if (points.length === 1) return `M ${first.x.toFixed(2)} ${first.y.toFixed(2)}`;
+  if (n === 1) return `M ${first.x.toFixed(2)} ${first.y.toFixed(2)}`;
+  if (n === 2) {
+    const second = points[1];
+    if (!second) return `M ${first.x.toFixed(2)} ${first.y.toFixed(2)}`;
+    return `M ${first.x.toFixed(2)} ${first.y.toFixed(2)} L ${second.x.toFixed(2)} ${second.y.toFixed(2)}`;
+  }
 
-  let path = `M ${first.x.toFixed(2)} ${first.y.toFixed(2)}`;
-  for (let i = 0; i < points.length - 1; i += 1) {
-    const p0 = points[i - 1] ?? points[i];
+  // Fritsch-Carlson 单调三次样条：保持曲线平滑同时避免在 0 基线或极值处向下/向上过冲
+  const dx: number[] = [];
+  const slopes: number[] = [];
+  for (let i = 0; i < n - 1; i += 1) {
     const p1 = points[i];
     const p2 = points[i + 1];
-    const p3 = points[i + 2] ?? p2;
-    if (!p0 || !p1 || !p2 || !p3) continue;
-    const cp1x = p1.x + (p2.x - p0.x) / 6;
-    const cp1y = p1.y + (p2.y - p0.y) / 6;
-    const cp2x = p2.x - (p3.x - p1.x) / 6;
-    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    if (!p1 || !p2) {
+      dx.push(0);
+      slopes.push(0);
+      continue;
+    }
+    const h = p2.x - p1.x;
+    dx.push(h);
+    slopes.push(h !== 0 ? (p2.y - p1.y) / h : 0);
+  }
+
+  const tangents: number[] = new Array<number>(n).fill(0);
+  tangents[0] = slopes[0] ?? 0;
+  tangents[n - 1] = slopes[n - 2] ?? 0;
+
+  for (let i = 1; i < n - 1; i += 1) {
+    const sPrev = slopes[i - 1] ?? 0;
+    const sNext = slopes[i] ?? 0;
+    if (sPrev === 0 || sNext === 0 || sPrev * sNext <= 0) {
+      tangents[i] = 0;
+    } else {
+      const hPrev = dx[i - 1] ?? 1;
+      const hNext = dx[i] ?? 1;
+      const w1 = hPrev + 2 * hNext;
+      const w2 = 2 * hPrev + hNext;
+      tangents[i] = (w1 + w2) / (w1 / sPrev + w2 / sNext);
+    }
+  }
+
+  const firstSlope = slopes[0] ?? 0;
+  const t0 = tangents[0] ?? 0;
+  if (firstSlope === 0) {
+    tangents[0] = 0;
+  } else if (Math.abs(t0) > 3 * Math.abs(firstSlope)) {
+    tangents[0] = 3 * firstSlope;
+  }
+
+  const lastSlope = slopes[n - 2] ?? 0;
+  const tLast = tangents[n - 1] ?? 0;
+  if (lastSlope === 0) {
+    tangents[n - 1] = 0;
+  } else if (Math.abs(tLast) > 3 * Math.abs(lastSlope)) {
+    tangents[n - 1] = 3 * lastSlope;
+  }
+
+  let path = `M ${first.x.toFixed(2)} ${first.y.toFixed(2)}`;
+  for (let i = 0; i < n - 1; i += 1) {
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    if (!p1 || !p2) continue;
+    const h = dx[i] ?? 0;
+    const m1 = tangents[i] ?? 0;
+    const m2 = tangents[i + 1] ?? 0;
+    const cp1x = p1.x + h / 3;
+    const cp1y = p1.y + (m1 * h) / 3;
+    const cp2x = p2.x - h / 3;
+    const cp2y = p2.y - (m2 * h) / 3;
     path += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
   }
   return path;
