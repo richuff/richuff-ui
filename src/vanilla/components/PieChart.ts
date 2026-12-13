@@ -28,7 +28,7 @@ export interface PieChartInstance {
 
 export function createPieChart({
   data,
-  height = 280,
+  height = 180,
   donut = false,
   innerRadius = 0.62,
   showLegend = true,

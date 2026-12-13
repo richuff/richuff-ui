@@ -110,8 +110,10 @@ export interface CartesianTick {
 }
 
 export interface CartesianXLabel {
+  index: number;
   x: number;
   label: string;
+  anchor?: 'start' | 'middle' | 'end';
 }
 
 export interface CartesianPlotBox {
@@ -145,10 +147,10 @@ export interface CartesianChartOptions {
   formatValue?: ChartValueFormatter;
 }
 
-const PAD_TOP = 18;
+const PAD_TOP = 16;
 const PAD_RIGHT = 18;
-const PAD_BOTTOM = 34;
-const PAD_LEFT = 50;
+const PAD_BOTTOM = 30;
+const PAD_LEFT = 54;
 
 function straightPath(points: readonly CartesianPoint[]): string {
   if (points.length === 0) return '';
@@ -280,13 +282,45 @@ export function buildCartesianGeometry(
     label: formatter(value),
   }));
 
-  const xLabels: CartesianXLabel[] = labels.map((label, index) => ({
-    label,
-    x: mode === 'bar'
+  const pointXs: number[] = labels.map((_, index) =>
+    mode === 'bar'
       ? plot.left + (index + 0.5) * band
       : labels.length <= 1
         ? plot.left + plot.width / 2
         : plot.left + (index / (labels.length - 1)) * plot.width,
+  );
+
+  const minLabelGap = 62;
+  const maxVisible = Math.max(2, Math.floor(plot.width / minLabelGap));
+  const labelStep = labels.length <= maxVisible ? 1 : Math.ceil((labels.length - 1) / (maxVisible - 1));
+  const pickedIndices: number[] = [];
+  for (let i = 0; i < labels.length; i += labelStep) {
+    pickedIndices.push(i);
+  }
+  const lastIdx = labels.length - 1;
+  if (lastIdx > 0 && pickedIndices[pickedIndices.length - 1] !== lastIdx) {
+    const prevIdx = pickedIndices[pickedIndices.length - 1] ?? 0;
+    const prevX = pointXs[prevIdx] ?? 0;
+    const lastX = pointXs[lastIdx] ?? 0;
+    if (lastX - prevX < minLabelGap * 0.72 && pickedIndices.length > 1) {
+      pickedIndices[pickedIndices.length - 1] = lastIdx;
+    } else {
+      pickedIndices.push(lastIdx);
+    }
+  }
+
+  const xLabels: CartesianXLabel[] = pickedIndices.map((index) => ({
+    index,
+    label: labels[index] ?? '',
+    x: pointXs[index] ?? plot.left,
+    anchor:
+      mode === 'line' && labels.length > 1
+        ? index === 0
+          ? 'start'
+          : index === lastIdx
+            ? 'end'
+            : 'middle'
+        : 'middle',
   }));
 
   const seriesCount = Math.max(1, series.length);
@@ -301,7 +335,7 @@ export function buildCartesianGeometry(
       const value = item.values[index] ?? 0;
       return {
         value,
-        x: xLabels[index]?.x ?? plot.left,
+        x: pointXs[index] ?? plot.left,
         y: scaleY(value),
       };
     });

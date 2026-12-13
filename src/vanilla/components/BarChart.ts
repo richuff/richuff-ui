@@ -27,7 +27,7 @@ export interface BarChartInstance {
 export function createBarChart({
   labels,
   series,
-  height = 280,
+  height = 210,
   showLegend = true,
   showGrid = true,
   yTicks = 4,

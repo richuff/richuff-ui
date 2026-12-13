@@ -16,6 +16,7 @@ export interface RuiSelectProps {
   className?: string;
   style?: React.CSSProperties;
   tooltip?: string;
+  ariaLabel?: string;
   children?: React.ReactNode;
   onChange?: (value: string, item: SelectOptionItem) => void;
 }
@@ -78,6 +79,7 @@ export function RuiSelect({
   className = '',
   style,
   tooltip,
+  ariaLabel,
   children,
 }: RuiSelectProps): React.ReactElement {
   const [open, setOpen] = useState(false);
@@ -171,8 +173,13 @@ export function RuiSelect({
     entries.push({ kind: 'option', item, key: `opt_${item.group ?? ''}_${item.value}` });
   }
 
+  const portalHost =
+    typeof document !== 'undefined'
+      ? ((rootRef.current?.closest('dialog[open]') as HTMLElement | null) ?? document.body)
+      : null;
+
   const popper =
-    open && typeof document !== 'undefined'
+    open && portalHost
       ? createPortal(
           <div
             ref={popperRef}
@@ -253,7 +260,7 @@ export function RuiSelect({
               ) : null}
             </div>
           </div>,
-          document.body,
+          portalHost,
         )
       : null;
 
@@ -266,6 +273,7 @@ export function RuiSelect({
       <button
         type="button"
         disabled={disabled}
+        aria-label={ariaLabel}
         data-tooltip={tooltip || selected?.label || undefined}
         aria-haspopup="listbox"
         aria-expanded={open}

@@ -116,11 +116,11 @@ export function CartesianChartSvg({
 
       {geometry.xLabels.map((item) => (
         <text
-          key={`x-${item.label}`}
+          key={`x-${item.index}`}
           className="rui-chart__x-label"
           x={item.x}
-          y={geometry.height - 12}
-          textAnchor="middle"
+          y={geometry.height - 10}
+          textAnchor={item.anchor ?? 'middle'}
         >
           {item.label}
         </text>
@@ -147,11 +147,11 @@ export function CartesianChartSvg({
               ) : null}
               {item.points.map((point, index) => (
                 <circle
-                  key={`${item.name}-${labels[index] ?? index}`}
+                  key={`${item.name}-${index}`}
                   className="rui-chart__point"
                   cx={point.x}
                   cy={point.y}
-                  r={3.4}
+                  r={labels.length > 48 ? 1.8 : labels.length > 20 ? 2.4 : 3.2}
                   stroke={item.color}
                   data-tooltip={`${item.name} · ${labels[index] ?? ''}: ${formatCompactNumber(point.value)}`}
                 />
@@ -160,7 +160,7 @@ export function CartesianChartSvg({
           ) : (
             item.bars.map((bar, index) => (
               <rect
-                key={`${item.name}-${labels[index] ?? index}`}
+                key={`${item.name}-${index}`}
                 className="rui-chart__bar"
                 x={bar.x}
                 y={bar.y}
@@ -229,7 +229,7 @@ export function PieChartSvg({
           <text
             className="rui-chart__donut-value"
             x={geometry.cx}
-            y={geometry.cy - 8}
+            y={geometry.cy - 6}
             textAnchor="middle"
             dominantBaseline="middle"
             data-rui-chart-center="value"
@@ -240,7 +240,7 @@ export function PieChartSvg({
           <text
             className="rui-chart__donut-label"
             x={geometry.cx}
-            y={geometry.cy + 14}
+            y={geometry.cy + 12}
             textAnchor="middle"
             dominantBaseline="middle"
             data-rui-chart-center="label"

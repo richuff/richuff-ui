@@ -20,7 +20,7 @@ export interface RuiPieChartProps {
 
 export function RuiPieChart({
   data,
-  height = 280,
+  height = 180,
   donut = false,
   innerRadius = 0.62,
   showLegend = true,

@@ -21,7 +21,7 @@ export interface RuiLineChartProps {
 export function RuiLineChart({
   labels,
   series,
-  height = 280,
+  height = 210,
   smooth = true,
   area = true,
   showLegend = true,

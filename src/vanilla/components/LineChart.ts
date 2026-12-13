@@ -29,7 +29,7 @@ export interface LineChartInstance {
 export function createLineChart({
   labels,
   series,
-  height = 280,
+  height = 210,
   smooth = true,
   area = true,
   showLegend = true,

@@ -19,7 +19,7 @@ export interface RuiBarChartProps {
 export function RuiBarChart({
   labels,
   series,
-  height = 280,
+  height = 210,
   showLegend = true,
   showGrid = true,
   yTicks = 4,
