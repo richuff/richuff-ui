@@ -58,7 +58,7 @@ export function RuiPopconfirm({
         ? createPortal(
             <div
               ref={panelRef}
-              className="rui-popconfirm-panel"
+              className={cn('rui-popconfirm-panel', pos.dropUp ? 'is-drop-up' : '')}
               style={{
                 left: `${pos.left}px`,
                 top: `${pos.top}px`,

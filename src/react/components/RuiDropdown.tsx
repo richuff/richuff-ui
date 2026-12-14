@@ -70,7 +70,7 @@ export function RuiDropdown({
             <div
               ref={menuRef}
               role="menu"
-              className="rui-dropdown-menu"
+              className={cn('rui-dropdown-menu', pos.dropUp ? 'is-drop-up' : '')}
               style={{
                 left: `${pos.left}px`,
                 top: `${pos.top}px`,

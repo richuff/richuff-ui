@@ -186,7 +186,7 @@ export function RuiSelect({
           <div
             ref={popperRef}
             role="listbox"
-            className="rui-select-popper"
+            className={cn('rui-select-popper', coords.dropUp ? 'is-drop-up' : '')}
             style={{
               left: `${coords.left}px`,
               top: `${coords.top}px`,
