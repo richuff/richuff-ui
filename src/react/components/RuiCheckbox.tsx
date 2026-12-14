@@ -6,6 +6,7 @@ export interface RuiCheckboxProps {
   checked?: boolean;
   indeterminate?: boolean;
   label?: React.ReactNode;
+  ariaLabel?: string;
   disabled?: boolean;
   className?: string;
   onChange?: (checked: boolean) => void;
@@ -15,6 +16,7 @@ export function RuiCheckbox({
   checked = false,
   indeterminate = false,
   label,
+  ariaLabel,
   disabled = false,
   className = '',
   onChange,
@@ -24,6 +26,7 @@ export function RuiCheckbox({
       <button
         type="button"
         role="checkbox"
+        aria-label={ariaLabel}
         aria-checked={indeterminate ? 'mixed' : checked}
         disabled={disabled}
         className={cn(

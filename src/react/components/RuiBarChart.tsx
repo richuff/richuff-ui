@@ -3,7 +3,7 @@ import { cn } from '../../core/dom.js';
 import { buildCartesianGeometry, resolveChartColor } from '../../core/chart.js';
 import { bindChartInteraction } from '../../core/chartInteraction.js';
 import type { ChartSeriesData } from '../../types/index.js';
-import { CartesianChartSvg, ChartEmpty, ChartLegend } from './chartKit.js';
+import { CartesianChartSvg, ChartEmpty, ChartLegend, useChartWidth } from './chartKit.js';
 
 export interface RuiBarChartProps {
   labels: readonly string[];
@@ -28,6 +28,7 @@ export function RuiBarChart({
 }: RuiBarChartProps): React.ReactElement {
   const gradientId = `rui-bar-${useId().replace(/:/g, '')}`;
   const rootRef = useRef<HTMLDivElement>(null);
+  const width = useChartWidth(rootRef);
   const rootClass = cn('rui-chart', 'rui-chart--bar', className);
 
   useEffect(() => {
@@ -45,6 +46,7 @@ export function RuiBarChart({
   }
 
   const geometry = buildCartesianGeometry(labels, series, {
+    width,
     mode: 'bar',
     height,
     yTicks,

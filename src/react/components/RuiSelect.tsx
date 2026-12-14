@@ -139,8 +139,10 @@ export function RuiSelect({
     };
     const onKeyDown = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
+        e.preventDefault();
         setOpen(false);
         setQuery('');
+        rootRef.current?.querySelector('button')?.focus();
       }
     };
     const onViewport = (e: Event): void => {
@@ -189,6 +191,7 @@ export function RuiSelect({
               left: `${coords.left}px`,
               top: `${coords.top}px`,
               width: `${coords.width}px`,
+              maxHeight: coords.dropUp ? `${coords.top - 8}px` : `calc(100dvh - ${coords.top + 8}px)`,
               transform: coords.dropUp ? 'translateY(-100%)' : 'none',
               transformOrigin: coords.dropUp ? 'bottom center' : 'top center',
             }}

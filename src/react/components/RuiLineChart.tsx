@@ -3,7 +3,7 @@ import { cn } from '../../core/dom.js';
 import { buildCartesianGeometry, resolveChartColor } from '../../core/chart.js';
 import { bindChartInteraction } from '../../core/chartInteraction.js';
 import type { ChartSeriesData } from '../../types/index.js';
-import { CartesianChartSvg, ChartEmpty, ChartLegend } from './chartKit.js';
+import { CartesianChartSvg, ChartEmpty, ChartLegend, useChartWidth } from './chartKit.js';
 
 export interface RuiLineChartProps {
   labels: readonly string[];
@@ -32,6 +32,7 @@ export function RuiLineChart({
 }: RuiLineChartProps): React.ReactElement {
   const gradientId = `rui-line-${useId().replace(/:/g, '')}`;
   const rootRef = useRef<HTMLDivElement>(null);
+  const width = useChartWidth(rootRef);
   const rootClass = cn('rui-chart', 'rui-chart--line', className);
 
   useEffect(() => {
@@ -49,6 +50,7 @@ export function RuiLineChart({
   }
 
   const geometry = buildCartesianGeometry(labels, series, {
+    width,
     mode: 'line',
     height,
     smooth,

@@ -5,6 +5,22 @@ import type {
 } from '../../core/chart.js';
 import { formatCompactNumber, formatPercent } from '../../core/chart.js';
 
+// Keep CSS pixels and the SVG viewBox in sync when a panel, drawer or sidebar resizes.
+export function useChartWidth(ref: React.RefObject<HTMLDivElement | null>): number {
+  const [width, setWidth] = React.useState(640);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry && entry.contentRect.width > 0)
+        setWidth(Math.max(180, Math.floor(entry.contentRect.width)));
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return width;
+}
+
 export interface ChartLegendEntry {
   label: string;
   color: string;

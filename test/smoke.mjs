@@ -57,6 +57,31 @@ const vanillaMod = await import('../dist/vanilla/index.js');
 const reactMod = await import('../dist/react/index.js');
 const vue2Mod = await import('../dist/vue2/index.js');
 
+const { buildCartesianGeometry } = await import('../dist/core/chart.js');
+for (const width of [180, 225, 320, 500, 650, 1360]) {
+  for (const count of [1, 2, 7, 60, 180, 1440]) {
+    for (const mode of ['bar', 'line']) {
+      for (const label of ['12:35:59', '12-13 08:32', '星期日']) {
+        const labels = Array(count).fill(label);
+        const series = ['a', 'b'].map(name => ({ name, values: Array(count).fill(5) }));
+        const chart = buildCartesianGeometry(labels, series, { width, mode });
+        assert.equal(chart.series[0].points.length, count);
+        assert.equal(chart.xLabels.at(-1)?.index, count - 1);
+        const half = label.length * (label === '星期日' ? 6.5 : 4);
+        let edge = 0;
+        for (const tick of chart.xLabels) {
+          assert.ok(tick.x - half >= edge && tick.x + half <= width);
+          edge = tick.x + half;
+        }
+        if (mode === 'bar') {
+          const last = chart.series[1].bars.at(-1);
+          assert.ok(last.x + last.width <= chart.plot.right);
+        }
+      }
+    }
+  }
+}
+
 const vanillaFns = [
   'createIcon', 'createButton', 'createLink', 'createDivider', 'createSpace',
   'createCard', 'createBadge', 'createTag', 'createAvatar', 'createProgress',
