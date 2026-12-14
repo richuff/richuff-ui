@@ -49,6 +49,9 @@ export function RuiPopconfirm({
       <div
         onClick={(e) => {
           e.stopPropagation();
+          if (!open && triggerRef.current) {
+            setPos(computePopperPosition(triggerRef.current, { minWidth: 248, maxPopperHeight: 140 }));
+          }
           setOpen((v) => !v);
         }}
       >

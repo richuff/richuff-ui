@@ -60,6 +60,9 @@ export function RuiDropdown({
       <div
         onClick={(e) => {
           e.stopPropagation();
+          if (!open && triggerRef.current) {
+            setPos(computePopperPosition(triggerRef.current, { minWidth: 168 }));
+          }
           setOpen((v) => !v);
         }}
       >
